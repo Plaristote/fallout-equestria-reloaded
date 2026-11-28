@@ -82,7 +82,7 @@ void Character::takeMitigableDamage(int damage, const QString& type, Character* 
       params << dealer->asJSValue();
     result = scriptCall("mitigateDamage", params);
     if (result.isNumber())
-      damage = result.toInt();
+      damage = std::max(0, result.toInt());
     takeDamage(damage, dealer);
   }
 }
