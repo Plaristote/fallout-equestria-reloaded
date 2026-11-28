@@ -28,7 +28,7 @@ QJSValue CharacterScavengingCandidate::toJSValue(const List& list, QObject* pare
 
   for (const auto& candidate : list)
   {
-    QJSValue entry = engine.newQObject(parent);
+    QJSValue entry = engine.newObject();
 
     entry.setProperty("kind",      candidate.kind);
     entry.setProperty("object",    engine.newQObject(candidate.object));
@@ -61,19 +61,19 @@ bool CharacterScavengingFilter::canSee(const DynamicObject& candidate) const
 
 bool CharacterScavengingFilter::canStealFrom(const Character& candidate) const
 {
-  return withStealing ? candidate.isUnconscious() : candidate.isAlive();
+  return withStealing ? candidate.isUnconscious() : !candidate.isAlive();
 }
 
 bool CharacterScavengingFilter::canTakeFrom(const StorageObject& candidate) const
 {
   {
-    QVariant property = candidate.property("locked");
-    if (!property.isValid())
+    QJSValue property = candidate.scriptProperty("locked");
+    if (!property.isUndefined())
       return !property.toBool();
   }
   {
-    QJSValue property = candidate.scriptProperty("locked");
-    if (!property.isUndefined())
+    QVariant property = candidate.property("locked");
+    if (property.isValid())
       return !property.toBool();
   }
   return true;
