@@ -38,6 +38,8 @@ public:
   int          getZIndex() const override { return isAlive() ? 2 : 1; }
   int          getCoverValue() const override { return 10; }
   Q_INVOKABLE void moveAway(Character*);
+  Q_INVOKABLE QJSValue findLootInRange(float radius, bool withContainers = false);
+  Q_INVOKABLE bool     takeLoot(InventoryItem*, Inventory* from = nullptr);
 
   int getInteractionDistance() const override;
   int  getSneakAbility() const override;

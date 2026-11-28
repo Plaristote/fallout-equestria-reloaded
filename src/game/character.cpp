@@ -2,6 +2,7 @@
 #include "game.h"
 #include "leveltask.h"
 #include "characters/actionqueue.h"
+#include "characters/scavenging.h"
 #include "cmap/race.h"
 #include <cmath>
 
@@ -340,4 +341,53 @@ QJSValue Character::getActions()
   if (jsActionQueue.isUndefined())
     jsActionQueue = Game::get()->getScriptEngine().newQObject(getActionQueue());
   return jsActionQueue;
+}
+
+QJSValue Character::findLootInRange(float radius, bool withContainers)
+{
+  typedef CharacterScavengingCandidate Candidate;
+  auto*                     level  = LevelTask::get();
+  CharacterScavengingFilter scavengingFilter(*this);
+  QList<DynamicObject*>     objects;
+  Candidate::List           candidates;
+
+  scavengingFilter.radius = radius;
+  scavengingFilter.withContainers = withContainers;
+  if (level && isAlive())
+  {
+    objects = level->findDynamicObjects([&](DynamicObject& candidate) { return scavengingFilter(candidate); });
+    for (DynamicObject* object : objects)
+    {
+      Candidate candidate = Candidate::from(object);
+
+      candidate.pathCost = getActionQueue()->getReachApCost(candidate.object, candidate.object->getInteractionDistance());
+      if (candidate.pathCost >= 0)
+        candidates << candidate;
+    }
+    std::sort(candidates.begin(), candidates.end());
+    return Candidate::toJSValue(candidates, this);
+  }
+  return Game::get()->getScriptEngine().newArray();
+}
+
+bool Character::takeLoot(InventoryItem* item, Inventory* from)
+{
+  LevelTask* level;
+
+  if (!item || !isAlive() || !statistics)
+    return false;
+  if (inventory->getTotalWeight() + item->getWeight() > statistics->get_carryWeight())
+    return false;
+  if (from)
+  {
+    if (from->contains(item) < 0)
+      return false;
+    from->removeItem(item);
+    inventory->addItem(item);
+  }
+  else if ((level = LevelTask::get()) != nullptr)
+    level->pickUpItem(this, item);
+  else
+    return false;
+  return true;
 }
