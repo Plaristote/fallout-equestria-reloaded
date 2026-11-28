@@ -19,6 +19,7 @@ void ScriptAction::update()
 
 bool ScriptAction::trigger()
 {
+  state = InProgress;
   if (triggerCallback.isCallable())
     return call(triggerCallback);
   else if (triggerCallback.isUndefined())
