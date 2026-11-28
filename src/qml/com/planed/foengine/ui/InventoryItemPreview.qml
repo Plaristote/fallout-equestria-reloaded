@@ -7,6 +7,7 @@ Pane {
   property QtObject model
   property var evaluateValue: null
   property bool withValue: false
+  property bool valueVoid: false
   id: objectPreview
   background: UiStyle.TerminalPane {}
   height: objectPreviewColumn.height + 50
@@ -80,7 +81,8 @@ Pane {
         return i18n.t("Value") + ": " + value;
       }
       visible: withValue
-      color: "white"
+      font.strikeout: valueVoid
+      color: valueVoid ? "gray" : "white"
     }
   }
 }

@@ -36,8 +36,17 @@ void BarterController::concludeBarter()
   playerStash->transferTo(getCurrentNpcInventory());
 }
 
+bool BarterController::isFreeBarter() const
+{
+  if (script && script->hasMethod("isFreeBarter"))
+    return script->call("isFreeBarter").toBool();
+  return false;
+}
+
 bool BarterController::agreeToBarter()
 {
+  if (isFreeBarter())
+    return true;
   if (script && script->hasMethod("acceptBarter"))
   {
     QJSValueList params;

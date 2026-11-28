@@ -7,6 +7,7 @@ Item {
   property QtObject playerItem
   property QtObject npcItem
   property QtObject currentItem: playerItem || npcItem
+  property bool freeExchange: controller ? controller.isFreeBarter() : false
 
   GridLayout {
     anchors.fill: parent
@@ -24,7 +25,8 @@ Item {
           ? controller.playerStash.evaluateValue(controller.npc, controller.player)
           : 0;
       }
-      color: "yellow"
+      color: freeExchange ? "gray" : "yellow"
+      font.strikeout: freeExchange
       font.family: application.titleFontName
       font.pixelSize: 20
     }
@@ -40,7 +42,16 @@ Item {
           ? controller.npcStash.evaluateValue(controller.player, controller.npc)
           : 0;
       }
-      color: "yellow"
+      color: freeExchange ? "gray" : "yellow"
+      font.strikeout: freeExchange
+      font.family: application.titleFontName
+      font.pixelSize: 20
+    }
+    Text {
+      visible: freeExchange
+      Layout.columnSpan: 2
+      text: i18n.t("Free exchange")
+      color: "lightgreen"
       font.family: application.titleFontName
       font.pixelSize: 20
     }
@@ -64,6 +75,7 @@ Item {
       InventoryItemPreview {
         model: currentItem
         withValue: true
+        valueVoid: freeExchange
         evaluateValue: item => {
           if (item === playerItem)
             return item.evaluateValue(controller.npc, controller.player);
