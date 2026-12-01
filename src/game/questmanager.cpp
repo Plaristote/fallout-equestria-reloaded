@@ -2,6 +2,8 @@
 #include "game.h"
 #include <QJsonArray>
 
+static QJsonArray* pendingQuests = nullptr;
+
 QuestManager::QuestManager(QObject *parent) : QObject(parent)
 {
   connect(Game::get(), &Game::levelChanged, this, &QuestManager::onLevelChanged);
@@ -11,6 +13,22 @@ Quest* QuestManager::addQuest(const QString& name, int flags)
 {
   Quest* quest = getQuest(name);
 
+  if (!quest && pendingQuests)
+  {
+    for (int i = 0 ; i < pendingQuests->size() ; ++i)
+    {
+      const QJsonObject data = pendingQuests->at(i).toObject();
+
+      if (name == data["name"].toString())
+      {
+        pendingQuests->removeAt(i);
+        quest = new Quest(this);
+        quest->load(data);
+        list << quest;
+        break ;
+      }
+    }
+  }
   if (!quest)
   {
     quest = new Quest(this);
@@ -43,15 +61,24 @@ bool QuestManager::hasQuest(const QString& name) const
 
 void QuestManager::load(const QJsonObject& data)
 {
-  const QJsonArray jsonList = data["list"].toArray();
+  QJsonArray pending = data["list"].toArray();
 
-  for (const QJsonValue& jsonQuest : jsonList)
+  pendingQuests = &pending;
+  while (!pending.isEmpty())
   {
-    Quest* quest = new Quest(this);
+    const QJsonObject jsonQuest = pending.at(0).toObject();
+    const QString name = jsonQuest["name"].toString();
+    Quest* quest = getQuest(name);
 
-    quest->load(jsonQuest.toObject());
-    list << quest;
+    pending.removeAt(0);
+    if (!quest)
+    {
+      quest = new Quest(this);
+      quest->load(jsonQuest);
+      list << quest;
+    }
   }
+  pendingQuests = nullptr;
   emit listChanged();
 }
 
