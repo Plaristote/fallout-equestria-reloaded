@@ -1,38 +1,61 @@
 import QtQuick 2.15
-import QtQuick.Controls 2.15
-import "../../ui/style" as UiStyle
+import QtQuick.Layouts 1.15
 
-Item {
+// One row per theme: gear and skills, character and magic, system
+GridLayout {
   id: menuPane
 
   signal openMenu()
   signal openInventory()
+  signal openSkilldex()
   signal openCharacterSheet()
+  signal openSpellbook()
+  signal openPipboy()
 
-  Column {
-    anchors.fill: parent
-    //anchors.topMargin: 10
-    spacing: 5
+  columns: 2
+  columnSpacing: 4
+  rowSpacing: 6
 
-    UiStyle.TinyButton {
-      text: i18n.t("hud.INV")
-      height: 20
-      width: parent.width
-      onClicked: menuPane.openInventory()
-    }
+  HudButton {
+    text: i18n.t("hud.inventory")
+    shortcutText: "I"
+    Layout.fillHeight: true
+    onClicked: menuPane.openInventory()
+  }
 
-    UiStyle.TinyButton {
-      text: i18n.t("hud.CHA")
-      height: 20
-      width: parent.width
-      onClicked: menuPane.openCharacterSheet()
-    }
+  HudButton {
+    text: i18n.t("hud.skills")
+    shortcutText: "S"
+    Layout.fillHeight: true
+    onClicked: menuPane.openSkilldex()
+  }
 
-    UiStyle.TinyButton {
-      text: i18n.t("hud.Q")
-      height: 20
-      width: parent.width
-      onClicked: menuPane.openMenu()
-    }
+  HudButton {
+    text: i18n.t("hud.stats")
+    toolTipText: i18n.t("hud.stats-tooltip")
+    shortcutText: "O"
+    Layout.fillHeight: true
+    onClicked: menuPane.openCharacterSheet()
+  }
+
+  HudButton {
+    text: i18n.t("hud.spells")
+    shortcutText: "Z"
+    Layout.fillHeight: true
+    onClicked: menuPane.openSpellbook()
+  }
+
+  HudButton {
+    text: i18n.t("hud.pipboy")
+    shortcutText: "P"
+    Layout.fillHeight: true
+    onClicked: menuPane.openPipboy()
+  }
+
+  HudButton {
+    text: i18n.t("hud.menu")
+    shortcutText: "Esc"
+    Layout.fillHeight: true
+    onClicked: menuPane.openMenu()
   }
 }

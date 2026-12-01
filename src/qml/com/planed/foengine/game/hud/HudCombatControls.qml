@@ -55,8 +55,12 @@ Pane {
       }
     }
 
-    UiStyle.TinyButton {
-      text: i18n.t("Pass turn")
+    HudButton {
+      anchors.horizontalCenter: parent.horizontalCenter
+      width: 84
+      height: 36
+      text: i18n.t("hud.end-turn")
+      shortcutText: "T"
       onClicked: levelController.passTurn(levelController.player)
     }
   }

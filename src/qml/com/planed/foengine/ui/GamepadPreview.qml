@@ -6,7 +6,7 @@ import "./style" as UiStyle
 Pane {
   property var controls
   property int widthLeft:  Math.max(labelL2.width, labelL1.width, labelPadLeft.width, labelLeft.width, labelRight.width, labelUp.width, labelDown.width)
-  property int widthRight: Math.max(labelR2.width, labelL1.width, labelPadRight.width, labelY.width, labelX.width, labelA.width, labelB.width)
+  property int widthRight: Math.max(labelR2.width, labelR1.width, labelPadRight.width, labelY.width, labelX.width, labelA.width, labelB.width)
   background: UiStyle.TerminalPane {}
   clip: true
 
@@ -85,7 +85,7 @@ Pane {
       anchors.top: gamepadImage.top
       anchors.topMargin: 290
       font.pointSize: application.consoleFont.tinySize
-      text: i18n.t("controls.pipboy") // controls["Bottom"]
+      text: controls["Bottom"]
     }
 
     TerminalLabel {
@@ -95,7 +95,7 @@ Pane {
       anchors.top: gamepadImage.top
       anchors.topMargin: 340
       font.pointSize: application.consoleFont.tinySize
-      text: i18n.t("controls.cmap") // controls["Top"]
+      text: controls["Top"]
     }
 
     TerminalLabel {

@@ -15,6 +15,7 @@ Pane {
   width: Math.min(parent.width, 1070)
   background: UiStyle.PlayPanel {
     leftWidth: terminalPane.width + 45
+    rightWidth: rightMenu.width + 174
   }
 
   signal openMenu()
@@ -93,26 +94,12 @@ Pane {
     }
   }
 
-  HudMenu {
-    id: menuPane
-    anchors.left: terminalPane.right
-    anchors.top: parent.top;
-    anchors.bottom: parent.bottom
-    anchors.topMargin: 25
-    anchors.bottomMargin: 1
-    anchors.leftMargin: 5
-    width: 50
-    onOpenInventory: levelHud.openInventory()
-    onOpenCharacterSheet: levelHud.openCharacterSheet()
-    onOpenMenu: levelHud.openMenu()
-  }
-
   HudActionPoints {
     id: actionPointPane
     maxActionPoints: levelController.player.statistics.actionPoints
     actionPoints: levelController.player.actionPoints
-    anchors.left: menuPane.right
-    width: 400
+    anchors.left: terminalPane.right
+    anchors.right: combatControls.left
     anchors.top: parent.top
     anchors.topMargin: 10
   }
@@ -120,13 +107,14 @@ Pane {
   HudItemSlots {
     id: itemSlotsPane
     inventory: levelController.player.inventory
-    anchors.left: menuPane.right
+    anchors.left: terminalPane.right
     anchors.leftMargin: 5
+    anchors.right: combatControls.left
+    anchors.rightMargin: 8
     anchors.top: actionPointPane.bottom
     anchors.topMargin: 5
     anchors.bottom: parent.bottom
     anchors.bottomMargin: 1
-    width: levelHud.width - x - combatControls.width - countersDisplay.width - rightMenu.width - 60
     activeItem: levelController.activeItem
     dragZone: levelHud.dragZone
     onItemActivated: levelController.setActiveItem(activatedSlot)
@@ -183,33 +171,21 @@ Pane {
     }
   }
 
-  ColumnLayout {
+  HudMenu {
     id: rightMenu
     anchors {
       right: parent.right
       bottom: parent.bottom
       top: parent.top
-      margins: 5
+      rightMargin: 5
+      topMargin: 3
+      bottomMargin: 3
     }
-
-    spacing: 2
-
-    UiStyle.TinyButton {
-      text: i18n.t("hud.skilldex")
-      Layout.fillWidth: true
-      onClicked: openSkilldex()
-    }
-
-    UiStyle.TinyButton {
-      text: i18n.t("hud.spellbook")
-      Layout.fillWidth: true
-      onClicked: openSpellbook()
-    }
-
-    UiStyle.TinyButton {
-      text: i18n.t("hud.pipboy")
-      Layout.fillWidth: true
-      onClicked: openPipboy()
-    }
+    onOpenInventory: levelHud.openInventory()
+    onOpenSkilldex: levelHud.openSkilldex()
+    onOpenCharacterSheet: levelHud.openCharacterSheet()
+    onOpenSpellbook: levelHud.openSpellbook()
+    onOpenPipboy: levelHud.openPipboy()
+    onOpenMenu: levelHud.openMenu()
   }
 }
