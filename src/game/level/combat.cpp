@@ -211,8 +211,10 @@ void CombatComponent::onCharacterDied(Character* character)
 
 void CombatComponent::initializeArmorClassBonus(Character* character)
 {
-  int armorClass = character->getStatistics()->get_armorClass();
+  int armorClass;
 
+  finalizeArmorClassBonus(character);
+  armorClass = character->getStatistics()->get_armorClass();
   armorClassBonuses.insert(character, character->getActionPoints());
   character->getStatistics()->set_armorClass(armorClass + character->getActionPoints());
 }
