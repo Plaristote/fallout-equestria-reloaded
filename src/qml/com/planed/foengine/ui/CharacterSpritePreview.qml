@@ -24,6 +24,7 @@ Item {
 
   Game.Character {
     id: model
+    objectName: "sprite-preview"
     statistics: character.statistics
     onAnimationFinished: model.setAnimation(animationRepeat ? animationName : "idle")
   }
