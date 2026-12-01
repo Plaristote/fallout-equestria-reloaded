@@ -122,10 +122,12 @@ Pane {
 
   CombatPreview {
     levelController: root.levelController
+    maximumWidth: actionPointPane.width - 2 * anchors.horizontalCenterOffset
     anchors {
       bottom: actionPointPane.top
       bottomMargin: 10
       horizontalCenter: actionPointPane.horizontalCenter
+      horizontalCenterOffset: 30
     }
   }
 

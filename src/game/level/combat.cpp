@@ -92,6 +92,7 @@ void CombatComponent::startCombat(Character* character)
   if (!combat)
   {
     combat = true;
+    combatRound = 1;
     emit combatChanged();
     emit currentCombattantChanged();
     initializeCharacterTurn(character);
@@ -184,6 +185,7 @@ void CombatComponent::onNextCombatTurn()
   {
     if (shouldFinalizeTurn)
     {
+      combatRound++;
       finalizeRound();
       current = combattants.at(combatIterator);
     }
@@ -239,6 +241,7 @@ void CombatComponent::initializeCharacterTurn(Character* character)
   finalizeArmorClassBonus(character);
   if (!character->isUnconscious())
   {
+    Game::get()->getMessageLog()->startCombatTurn(combatRound, character->getDisplayName());
     if (character == getPlayer())
       Game::get()->getSoundManager()->play("start-turn");
     character->getFieldOfView()->runTask();
@@ -279,6 +282,7 @@ void CombatComponent::onCombatStateChanged()
   else if (!combat)
   {
     finalizeAllArmorClassBonus();
+    Game::get()->getMessageLog()->endCombat();
     scriptCall("onCombatEnded");
   }
 }

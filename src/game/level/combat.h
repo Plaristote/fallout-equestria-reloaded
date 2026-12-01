@@ -74,6 +74,7 @@ protected:
 
   bool combat = false;
   int combatIterator = 0;
+  int combatRound = 1;
   QList<Character*> combattants;
   QMap<Character*, int> armorClassBonuses;
 };

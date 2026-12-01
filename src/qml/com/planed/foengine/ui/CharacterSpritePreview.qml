@@ -5,6 +5,7 @@ Item {
   property QtObject character
   property string   animationName: "idle"
   property bool     animationRepeat: false
+  property alias    withDirectionAnimation: directionTimer.running
 
   Component.onCompleted: if (character) { initCharacter() }
   onCharacterChanged: initCharacter()
@@ -37,6 +38,7 @@ Item {
   }
 
   Timer {
+    id: directionTimer
     interval: 1000
     running: true
     repeat: true
@@ -55,6 +57,7 @@ Item {
     height: model.clippedRect.height
     width:  model.clippedRect.width
     sourceClipRect: model.clippedRect
+    fillMode: Image.PreserveAspectFit
     Timer {
       interval: 100
       running: true
