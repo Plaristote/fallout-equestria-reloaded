@@ -4,7 +4,10 @@ ItemIcon {
   id: itemIcon
   property var dragZone
 
+  property bool longPressEnabled: false
+
   signal clicked(var mouse)
+  signal longPressed()
 
   Drag.active: itemMouseArea.drag.active
   Drag.hotSpot: Qt.point(width / 2, height / 2)
@@ -34,5 +37,11 @@ ItemIcon {
       target ? target.receiveInventoryItem(model) : null;
     }
     onClicked: itemIcon.clicked(mouse)
+    onPressAndHold: function(mouse) {
+      if (itemIcon.longPressEnabled)
+        itemIcon.longPressed();
+      else
+        mouse.accepted = false;
+    }
   }
 }

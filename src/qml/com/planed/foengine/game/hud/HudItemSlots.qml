@@ -55,9 +55,9 @@ Item {
         layer.enabled: true
         layer.effect: MultiEffect {
           brightness: {
-            if (itemSlotRoot.activated && mouseArea.containsMouse)
+            if (itemSlotRoot.activated && slotHover.hovered)
               return 0.4;
-            if (itemSlotRoot.activated || mouseArea.containsMouse)
+            if (itemSlotRoot.activated || slotHover.hovered)
               return 0.2;
             return -0.2;
           }
@@ -71,8 +71,16 @@ Item {
           }
         }
 
+        HoverHandler { id: slotHover }
+
+        function nextUseMode() {
+          if (slotItem)
+            slotItem.swapUseMode();
+        }
+
         MouseArea {
           id: mouseArea
+          property int wheelDelta: 0
           anchors.fill: parent
           hoverEnabled: true
           acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -83,14 +91,26 @@ Item {
               itemActivated(slotName);
               break;
             case Qt.RightButton:
-              slotItem.swapUseMode();
+              itemSlotRoot.nextUseMode();
               break ;
+            }
+          }
+          onPressAndHold: itemSlotRoot.nextUseMode()
+          onWheel: function(wheel) {
+            wheelDelta += wheel.angleDelta.y;
+            if (Math.abs(wheelDelta) >= 120) {
+              if (wheelDelta > 0)
+                useModeList.selectPrevious();
+              else
+                useModeList.selectNext();
+              wheelDelta = 0;
             }
           }
         }
 
         Item {
           anchors.centerIn: parent
+          anchors.horizontalCenterOffset: useModeList.modes.length > 0 ? 20 : 0
           width: itemIcon.width
           height: itemIcon.height
           DraggableItemIcon {
@@ -98,7 +118,9 @@ Item {
             model: slotItem
             visible: slotItem && slotItem.icon !== "any.png"
             dragZone: itemSlotsPane.dragZone
+            longPressEnabled: true
             onClicked: mouseArea.clicked(mouse)
+            onLongPressed: itemSlotRoot.nextUseMode()
           }
         }
 
@@ -145,16 +167,13 @@ Item {
           text: slotItem && slotItem.useMode ? slotItem.getActionPointCost() + " " + i18n.t("AP") : ""
         }
 
-        Text {
+        HudUseModeList {
+          id: useModeList
           anchors.bottom: parent.bottom
           anchors.left: parent.left
-          anchors.margins: 5
-          font.family: application.titleFontName
-          font.pixelSize: 14
-          color: "yellow"
-          style: Text.Outline
-          styleColor: "black"
-          text: slotItem ? i18n.t("use-modes." + slotItem.useMode) : ""
+          anchors.margins: 4
+          rowHeight: Math.min(17, Math.floor((itemSlotRoot.height - 28) / 3))
+          item: itemSlotRoot.slotItem
         }
 
         Shortcut {
