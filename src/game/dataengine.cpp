@@ -280,9 +280,11 @@ void DataEngine::setLevelData(const QString& name, const QJsonObject& levelData)
 
 StatModel* DataEngine::makeStatModel(const QString& characterId, const QString& source)
 {
-  QJsonValue characterData = data["characters"].toObject()[characterId];
+  QJsonValue characterData;
   StatModel* result = new StatModel(this);
 
+  if (!characterId.isEmpty())
+    characterData = data["characters"].toObject()[characterId];
   if (characterData.isUndefined() || characterData.isNull())
   {
     QFile file(ASSETS_PATH + "characterSheets/" + source + ".json");

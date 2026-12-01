@@ -94,8 +94,11 @@ void CharacterStatistics::setCharacterSheet(const QString& name)
 void CharacterStatistics::onCharacterSheetChanged()
 {
   StatModel* charSheet;
+  QString    characterId;
 
-  charSheet = Game::get()->getDataEngine()->makeStatModel(getObjectName(), characterSheet);
+  if (isUnique)
+    characterId = getObjectName();
+  charSheet = Game::get()->getDataEngine()->makeStatModel(objectName, characterSheet);
   charSheet->setParent(this);
   setStatistics(charSheet);
 }
