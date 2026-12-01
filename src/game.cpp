@@ -38,6 +38,8 @@ Game::Game(QObject *parent) : StorableObject(parent), timePasser(this)
   quests = new QuestManager(this);
   taskManager = new TaskRunner(this);
   dices = new BalancedDiceRoller(this);
+  messageLog = new GameLog(this);
+  connect(I18n::get(), &I18n::translationsChanged, messageLog, &GameLog::retranslate);
   SoundManager::get()->initialize();
   scriptEngine.installExtensions(QJSEngine::ConsoleExtension);
   scriptEngine.globalObject().setProperty("game", scriptEngine.newQObject(this));
@@ -149,6 +151,7 @@ void Game::loadFromDataEngine(std::function<void()> callback)
   const QJsonObject& variables = dataEngine->getVariables();
 
   StorableObject::load(variables);
+  messageLog->loadStatistics(variables["logStatistics"].toObject());
   taskManager->load(variables);
   diplomacy->initialize();
   timeManager->load(dataEngine->getTimeData());
@@ -469,6 +472,7 @@ void Game::save()
   dataEngine->setWorldmap(worldmap->save());
   dataEngine->setPlayerParty(partyData);
   dataEngine->setUniqueCharacterStorage(uniqueCharactersData);
+  variables["logStatistics"] = messageLog->saveStatistics();
   dataEngine->setVariables(variables);
 }
 
@@ -497,11 +501,12 @@ QJSValue Game::scriptCall(QJSValue callable, const QJSValueList& args, const QSt
 
 void Game::appendToConsole(const QString& message)
 {
-  if (consoleMessages.size() > 100)
-    consoleMessages.pop_front();
-  consoleMessages << message;
-  emit consoleUpdated();
-  qDebug() << "[Console] :> " << message;
+  messageLog->addText(message);
+}
+
+void Game::log(const QJSValue& options)
+{
+  messageLog->add(options, player);
 }
 
 void Game::advanceTime(unsigned int minutes)

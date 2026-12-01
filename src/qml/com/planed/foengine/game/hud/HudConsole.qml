@@ -1,5 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
+import QtQuick.Effects
 import "../../ui/style" as UiStyle
 
 Pane {
@@ -24,21 +25,17 @@ Pane {
       onHeightChanged: terminalFlickable.contentY = Math.max(0, terminalContent.height - terminalFlickable.height);
 
       Repeater {
-        model: gameController.consoleMessages
-        delegate: Text {
-          horizontalAlignment: Text.AlignJustify
-          wrapMode: Text.WordWrap
+        model: gameController.messageLog
+        delegate: HudConsoleLine {
           width: terminalContent.width - 5
-          text: "> " + gameController.consoleMessages[index]
-          color: "green"
-          font.family: application.consoleFont.name
-          font.pointSize: application.consoleFont.tinySize
-
-          SequentialAnimation on color {
-            loops: index + 1 === gameController.consoleMessages.length ? 4 : 0
-            PropertyAnimation { to: "white"; duration: 250 }
-            PropertyAnimation { to: "green"; duration: 1000 }
-          }
+          latest: index + 1 === gameController.messageLog.count
+          highlightColor: gameController.messageLog.highlightColor
+          message: model.message
+          textColor: model.textColor
+          symbol: model.symbol
+          iconSource: model.iconSource
+          tintIcon: model.tintIcon
+          isSeparator: model.isSeparator
         }
       }
     }

@@ -18,12 +18,13 @@
 # include "game/timepasser.h"
 # include "game/promptdialog.h"
 # include "game/dices.hpp"
+# include "game/gamelog.h"
 
 class Game : public StorableObject
 {
   Q_OBJECT
 
-  Q_PROPERTY(QStringList     consoleMessages MEMBER consoleMessages NOTIFY consoleUpdated)
+  Q_PROPERTY(GameLog*        messageLog  MEMBER messageLog CONSTANT)
   Q_PROPERTY(QJSValue        script      READ getScriptObject CONSTANT)
   Q_PROPERTY(LevelTask*      level       MEMBER currentLevel NOTIFY levelChanged)
   Q_PROPERTY(WorldMap*       worldmap    MEMBER worldmap CONSTANT)
@@ -59,6 +60,8 @@ public:
   void newPlayerParty(StatModel*);
 
   Q_INVOKABLE void appendToConsole(const QString&);
+  Q_INVOKABLE void log(const QJSValue& options);
+  GameLog* getMessageLog() const { return messageLog; }
   Q_INVOKABLE void switchToLevel(const QString& name, const QString& targetZone = "", QJSValue callback = QJSValue());
   Q_INVOKABLE void switchToCity(const QString& name, const QString& levelName = "", const QString& targetZone = "", QJSValue callback = QJSValue());
   Q_INVOKABLE void exitLevel(QJSValue callback);
@@ -106,7 +109,6 @@ signals:
   void requestLoadingScreen();
   void levelDestroy();
   void levelChanged();
-  void consoleUpdated();
   void gameOver();
   void gameFinished();
   void transitionRequired(const QString& video, int elapsingTime = 0);
@@ -153,7 +155,7 @@ private:
   LevelTask*  currentLevel = nullptr;
   CharacterParty* playerParty = nullptr;
   Character* player = nullptr;
-  QStringList consoleMessages;
+  GameLog*    messageLog;
   QJSEngine   scriptEngine;
   ScriptController* script = nullptr;
   TaskRunner* taskManager = nullptr;
