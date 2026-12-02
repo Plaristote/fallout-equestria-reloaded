@@ -5,6 +5,7 @@
 # include "dices.hpp"
 # include "cmap/statmodel.h"
 # include "diplomacy.hpp"
+# include <QPointer>
 # include "characters/buffs.h"
 # define CHARACTER_MAX_MORALE 100
 
@@ -49,9 +50,11 @@ public:
   bool             isUnconscious() const override { return unconscious || ParentType::isUnconscious(); }
   bool             hasInteractionOverlay() const override { return !isAlive(); }
 
-  Q_INVOKABLE void  takeMitigableDamage(int damage, const QString& type, Character* dealer);
-  Q_INVOKABLE void  takeDamage(int damage, Character* dealer);
+  Q_INVOKABLE int   takeMitigableDamage(int damage, const QString& type, Character* dealer);
+  Q_INVOKABLE int   takeDamage(int damage, Character* dealer);
+  Q_INVOKABLE int   takeSanctionedDamage(int damage, Character* dealer); // when one should not trigger consequences of assault
   Q_INVOKABLE void  attackedBy(Character* dealer);
+  Q_INVOKABLE Character* getLastKiller() const { return lastKiller; }
   Q_INVOKABLE bool  useActionPoints(int amount = 1, const QString& motive = "");
   inline int        getActionPoints() const { return actionPoints; }
   inline int        getMaxActionPoints() const { return statistics ? statistics->get_actionPoints() : 0; }
@@ -70,6 +73,7 @@ signals:
   void requireJoinCombat();
   void joinedCombat();
   void characterKill(Character* victim, Character* killer);
+  void attacked(Character* dealer, int damage, bool lethal, bool sanctioned);
   void moraleChanged();
   void attacksOnSightChanged();
 
@@ -79,6 +83,10 @@ private slots:
 
 private:
   virtual QString getScriptPath() const override { return SCRIPTS_PATH + "characters"; }
+
+  int  applyDamage(int damage, Character* dealer, bool sanctioned);
+  void reactToAttack(Character* dealer, bool sanctioned);
+  QPointer<Character> lastKiller;
 
   ActionQueue* actionQueue;
   bool unconscious = false;

@@ -1,5 +1,6 @@
 #include "diplomacy.hpp"
 #include <algorithm>
+#include <QDebug>
 #include <QJsonArray>
 
 using namespace std;
@@ -24,6 +25,7 @@ void WorldDiplomacy::initialize(void)
   QJsonObject factions = _data_engine.getWorldDiplomacy();
 
   _factions.clear();
+  _next_flag = 1; // Faction flags are reassigned from scratch each time the world is (re)loaded
   for (auto it = factions.begin() ; it != factions.end() ; ++it)
     addFaction(it.key());
   for (auto faction = factions.begin() ; faction != factions.end() ; ++faction)
@@ -39,10 +41,15 @@ void WorldDiplomacy::addFaction(const QString& name)
 {
   Faction faction;
 
+  if (_next_flag == 0)
+  {
+    qWarning() << "WorldDiplomacy::addFaction: cannot add faction" << name << "(limit of" << MaxFactions << "factions reached)";
+    return ;
+  }
   faction.flag      = _next_flag;
   faction.name      = name;
   faction.enemyMask = 0;
-  _next_flag       *= 2;
+  _next_flag      <<= 1;
   _factions.push_back(faction);
   _data_engine.registerFaction(name);
 }
@@ -56,7 +63,7 @@ WorldDiplomacy::Faction* WorldDiplomacy::getFaction(const QString& name)
   return nullptr;
 }
 
-WorldDiplomacy::Faction* WorldDiplomacy::getFaction(unsigned int flag)
+WorldDiplomacy::Faction* WorldDiplomacy::getFaction(FactionFlag flag)
 {
   auto it = find(_factions.begin(), _factions.end(), flag);
 
@@ -85,7 +92,7 @@ void WorldDiplomacy::setAsEnemy(bool set, const QString& name1, const QString& n
     setAsEnemy(set, *it_first, *it_second);
 }
 
-void WorldDiplomacy::setAsEnemy(bool set, unsigned int flag_1, unsigned int flag_2)
+void WorldDiplomacy::setAsEnemy(bool set, FactionFlag flag_1, FactionFlag flag_2)
 {
   auto it_first  = find(_factions.begin(), _factions.end(), flag_1);
   auto it_second = find(_factions.begin(), _factions.end(), flag_2);

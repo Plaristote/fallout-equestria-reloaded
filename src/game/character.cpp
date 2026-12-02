@@ -14,7 +14,13 @@ Character::Character(QObject *parent) : ParentType(parent)
   inventory->setUser(this);
   connect(actionQueue, &ActionQueue::queueCompleted, this, &Character::onActionQueueCompleted);
   connect(this, &Character::characterKill, this, &Character::died);
-  connect(this, &Character::died, [this]() { scriptCall("onDied"); });
+  connect(this, &Character::died, [this]() {
+    QJSValueList args;
+
+    if (lastKiller)
+      args << lastKiller->asJSValue();
+    scriptCall("onDied", args);
+  });
   connect(this, &Character::died, this, &CharacterBuffs::clearBuffs, Qt::QueuedConnection);
   connect(this, &Character::died, this, &Character::blocksPathChanged);
   connect(this, &Character::died, getFieldOfView(), &FieldOfView::reset, Qt::QueuedConnection);
@@ -71,7 +77,7 @@ void Character::onIdle()
     ParentType::onIdle();
 }
 
-void Character::takeMitigableDamage(int damage, const QString& type, Character* dealer)
+int Character::takeMitigableDamage(int damage, const QString& type, Character* dealer)
 {
   if (isAlive())
   {
@@ -83,29 +89,47 @@ void Character::takeMitigableDamage(int damage, const QString& type, Character* 
     result = scriptCall("mitigateDamage", params);
     if (result.isNumber())
       damage = std::max(0, result.toInt());
-    takeDamage(damage, dealer);
+    return takeDamage(damage, dealer);
   }
+  return 0;
 }
 
-void Character::takeDamage(int damage, Character* dealer)
+int Character::takeDamage(int damage, Character* dealer)
 {
+  return applyDamage(damage, dealer, false);
+}
+
+int Character::takeSanctionedDamage(int damage, Character* dealer)
+{
+  return applyDamage(damage, dealer, true);
+}
+
+int Character::applyDamage(int damage, Character* dealer, bool sanctioned)
+{
+  int  lostHitPoints = 0;
+  bool lethal        = false;
+
   if (isAlive())
   {
-    auto hp = getStatistics()->getHitPoints() - damage;
+    const int previousHp = getStatistics()->getHitPoints();
+    auto hp = previousHp - damage;
 
     if (hasAnimation("damaged") && !getAnimation().startsWith("fall"))
       setAnimation("damaged");
     getStatistics()->setHitPoints(hp);
-    if (hp <= 0)
+    lostHitPoints = previousHp - std::max<int>(getStatistics()->getHitPoints(), 0);
+    lethal = hp <= 0;
+    if (lethal)
     {
       if (!setDeathAnimation())
         afterDeathAnimation();
       blocksPath = false;
+      lastKiller = dealer;
       emit characterKill(this, dealer);
       emit blocksPathChanged();
     }
     else
-      attackedBy(dealer);
+      reactToAttack(dealer, sanctioned);
     if (hp > 0)
     {
       QJSValueList args = QJSValueList() << damage;
@@ -114,15 +138,26 @@ void Character::takeDamage(int damage, Character* dealer)
         args << dealer->asJSValue();
       scriptCall("onDamageTaken", args);
     }
+    if (dealer && dealer != this)
+    {
+      emit attacked(dealer, lostHitPoints, lethal, sanctioned);
+      scriptCall("onAttacked", QJSValueList() << dealer->asJSValue() << lostHitPoints << lethal << sanctioned);
+    }
   }
+  return lostHitPoints;
 }
 
 void Character::attackedBy(Character* dealer)
 {
-  if (dealer != nullptr && !isAlly(dealer))
+  reactToAttack(dealer, false);
+}
+
+void Character::reactToAttack(Character* dealer, bool sanctioned)
+{
+  if (dealer != nullptr && dealer != this && !isAlly(dealer))
   {
-    if (!isEnemy(dealer))
-      setAsEnemy(dealer);
+    if (!sanctioned && !isEnemy(dealer))
+      addGrudge(dealer);
     getFieldOfView()->setEnemyDetected(dealer);
     emit requireJoinCombat();
   }
