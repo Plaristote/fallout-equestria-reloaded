@@ -32,20 +32,10 @@ Item {
     scrollTo(origin + squares * (squareSize + spacing));
   }
 
-  // Also keeps the neighbours in sight, to show who played and who's next
   function showActiveCombattant() {
     if (!levelController)
       return ;
-
-    const position = levelController.turn * (squareSize + spacing);
-    const margin = Math.max(0, Math.min(squareSize + spacing, (view.width - squareSize) / 2));
-
-    if (position - margin < view.contentX)
-      scrollTo(position - margin);
-    else if (position + squareSize + margin > view.contentX + view.width)
-      scrollTo(position + squareSize + margin - view.width);
-    else
-      scrollTo(view.contentX); // stays within bounds when combattants leave
+    scrollTo((levelController.turn + 0.5) * (squareSize + spacing) - spacing / 2 - view.width / 2);
   }
 
   Connections {
