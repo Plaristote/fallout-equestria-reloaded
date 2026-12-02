@@ -25,51 +25,6 @@ Pane {
   signal openCharacterSheet()
   signal openPipboy()
 
-  RowLayout {
-    anchors { bottom: parent.top; bottomMargin: 10 }
-
-    UiStyle.WarningRectangle {
-      visible: levelController.player.statistics.hasLeveledUp
-      label: i18n.t("cmap.level-up")
-    }
-
-    UiStyle.WarningRectangle {
-      visible: levelController.player.sneaking
-      label: i18n.t("cmap.sneak")
-      Loader {
-        anchors.rightMargin: 10
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        sourceComponent: levelController.playerDetectedCount > 0 ? detectedCountComponent : null
-      }
-      Component {
-        id: detectedCountComponent
-        RowLayout {
-          UiStyle.Icon {
-            name: "see"
-            Layout.preferredHeight: 20
-            Layout.preferredWidth: 20
-          }
-          Text {
-            text: `x${levelController.playerDetectedCount}`
-            color: "white"
-            font.family: application.consoleFontName
-            font.pointSize: application.consoleFont.tinySize
-          }
-        }
-      }
-    }
-
-    Repeater {
-      model: levelController.player.statistics.buffs
-      delegate: UiStyle.WarningRectangle {
-        readonly property QtObject buff: levelController.player.getBuff(levelController.player.statistics.buffs[index])
-        label: i18n.t(`cmap.buffs.${buff.name}`)
-        visible: buff.hudVisible
-      }
-    }
-  }
-
   HudConsole {
     id: terminalPane
     property bool expanded: terminalHoverArea.containsMouse

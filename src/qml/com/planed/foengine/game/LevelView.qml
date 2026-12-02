@@ -65,17 +65,6 @@ LevelDisplay {
     }
   }
 
-  Loader {
-    anchors {
-      top: parent.top; topMargin: 50
-      bottom: levelHud.top; left: parent.left
-      leftMargin: 5
-    }
-    visible: root.levelController.tutorial
-    sourceComponent: visible ? tutorialPane : null
-    width:  350
-  }
-
   Item {
     id: levelCursor
     property real mouseX: levelMouseArea.mouseX
@@ -89,9 +78,29 @@ LevelDisplay {
   }
 
   DynamicObjectMetrics {
+    id: debugMetrics
     levelController: root.levelController
     anchors.left: parent.left
     anchors.top: parent.top
+  }
+
+  StatusEffects {
+    id: statusEffects
+    levelController: root.levelController
+    x: debugMetrics.visible ? debugMetrics.width + 10 : 5
+    y: 5
+    height: Math.max(0, root.height - levelHud.height - 30)
+    onOpenCharacterSheet: actions.openCharacterSheet.trigger()
+  }
+
+  Loader {
+    anchors {
+      top: statusEffects.bottom; topMargin: 50
+      bottom: levelHud.top; left: parent.left
+    }
+    visible: root.levelController.tutorial
+    sourceComponent: visible ? tutorialPane : null
+    width:  350
   }
 
   LevelTextBubbles {

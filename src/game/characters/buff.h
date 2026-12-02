@@ -13,7 +13,6 @@ class Buff : public StorableObject
   Q_OBJECT
 
   Q_PROPERTY(QString     name       MEMBER name CONSTANT)
-  Q_PROPERTY(bool        hudVisible MEMBER hudVisible NOTIFY visibilityChanged)
   Q_PROPERTY(Character*  target     MEMBER target CONSTANT)
   Q_PROPERTY(TaskRunner* tasks      MEMBER tasks CONSTANT)
   Q_PROPERTY(QJSValue    script     READ getScriptObject CONSTANT)
@@ -43,7 +42,6 @@ private:
   QString getScriptPath() const { return SCRIPTS_PATH + "buffs"; }
 
   const QString     name;
-  bool              hudVisible = true;
   Character*        target = nullptr;
   ScriptController* script = nullptr;
   TaskRunner*       tasks;

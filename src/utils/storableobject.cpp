@@ -26,3 +26,9 @@ QVariantList StorableObject::getVariables(const QStringList& list) const
     result.push_back(getVariable(name));
   return result;
 }
+
+void StorableObject::setVariable(const QString& name, const QVariant& value)
+{
+  dataStore.insert(name, QJsonValue::fromVariant(value));
+  emit variableChanged(name, value);
+}
