@@ -9,6 +9,7 @@ class ActionsComponent : public TargetComponent
   typedef TargetComponent ParentType;
 
   Q_PROPERTY(InventoryItem* activeItem READ getActiveItem NOTIFY activeItemChanged)
+  Q_PROPERTY(QString activeSkill READ getActiveSkill NOTIFY activeSkillChanged)
 public:
   enum InteractionType
   {
@@ -22,6 +23,7 @@ public:
 
   Q_INVOKABLE void setActiveItem(const QString&);
   inline InventoryItem* getActiveItem() const { return activeItem; }
+  QString               getActiveSkill() const;
 
   Q_INVOKABLE void useSpell(const QString& spell);
   Q_INVOKABLE void useSpellOn(Character* user, DynamicObject* object, const QString& spell);
@@ -43,6 +45,7 @@ public:
 
 signals:
   void activeItemChanged();
+  void activeSkillChanged();
 
 protected slots:
   void onActiveItemChanged();

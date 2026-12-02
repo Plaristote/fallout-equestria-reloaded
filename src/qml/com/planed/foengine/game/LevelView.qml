@@ -65,6 +65,24 @@ LevelDisplay {
     }
   }
 
+  NoisePreviewController {
+    id: noiseController
+    levelController: root.levelController
+    skillPanel: skilldex
+    contextMenu: interactionMenu
+    hoveredObject: levelMouseArea.hoveredObject
+    hoverTile: renderTarget.hoverTile
+    hasOverlay: root.hasOverlay
+    active: root.isCurrentView
+  }
+
+  NoisePreview {
+    controller: noiseController
+    origin: renderTarget.origin
+    cursorX: levelCursor.mouseX
+    cursorY: levelCursor.mouseY
+  }
+
   Item {
     id: levelCursor
     property real mouseX: levelMouseArea.mouseX
@@ -77,18 +95,30 @@ LevelDisplay {
     }
   }
 
+  IncidentDebugger {
+    id: incidentDebugger
+    levelController: root.levelController
+    anchors.left: parent.left
+    anchors.top: parent.top
+    anchors.leftMargin: 5
+    anchors.topMargin: 5
+  }
+
   DynamicObjectMetrics {
     id: debugMetrics
     levelController: root.levelController
     anchors.left: parent.left
-    anchors.top: parent.top
+    anchors.top: incidentDebugger.visible ? incidentDebugger.bottom : parent.top
   }
 
   StatusEffects {
     id: statusEffects
     levelController: root.levelController
-    x: debugMetrics.visible ? debugMetrics.width + 10 : 5
-    y: 5
+    anchors {
+      left: debugMetrics.visible ? debugMetrics.right : parent.left
+      top: parent.top
+      leftMargin: 10; topMargin: 5
+    }
     height: Math.max(0, root.height - levelHud.height - 30)
     onOpenCharacterSheet: actions.openCharacterSheet.trigger()
   }

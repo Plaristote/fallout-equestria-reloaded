@@ -108,6 +108,7 @@ int Character::applyDamage(int damage, Character* dealer, bool sanctioned)
 {
   int  lostHitPoints = 0;
   bool lethal        = false;
+  const bool wasHostile = dealer && dealer != this && isEnemy(dealer);
 
   if (isAlive())
   {
@@ -139,17 +140,28 @@ int Character::applyDamage(int damage, Character* dealer, bool sanctioned)
       scriptCall("onDamageTaken", args);
     }
     if (dealer && dealer != this)
-    {
-      emit attacked(dealer, lostHitPoints, lethal, sanctioned);
-      scriptCall("onAttacked", QJSValueList() << dealer->asJSValue() << lostHitPoints << lethal << sanctioned);
-    }
+      notifyAttack(dealer, lostHitPoints, lethal, sanctioned, wasHostile);
   }
   return lostHitPoints;
 }
 
 void Character::attackedBy(Character* dealer)
 {
+  const bool wasHostile = dealer && dealer != this && isEnemy(dealer);
+
   reactToAttack(dealer, false);
+  if (dealer && dealer != this && isAlive())
+    notifyAttack(dealer, 0, false, false, wasHostile);
+}
+
+void Character::notifyAttack(Character* dealer, int damage, bool lethal, bool sanctioned, bool wasHostile)
+{
+  const int flags = (lethal     ? AttackLethal     : 0)
+                  | (sanctioned ? AttackSanctioned : 0)
+                  | (wasHostile ? AttackWasHostile : 0);
+
+  emit attacked(dealer, damage, flags);
+  scriptCall("onAttacked", QJSValueList() << dealer->asJSValue() << damage << flags);
 }
 
 void Character::reactToAttack(Character* dealer, bool sanctioned)

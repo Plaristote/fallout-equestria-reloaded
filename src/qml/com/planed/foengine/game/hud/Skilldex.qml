@@ -8,12 +8,15 @@ import "../../ui"
 SideBar {
   property QtObject character
   property QtObject target
+  property string hoveredSkill: ""
   property var skills: ["sneak", "steal", "explosives", "medicine", "lockpick", "repair", "science"]
   id: root
   title: i18n.t("cmap.skills")
   width: 160 + 75 + 35
 
   signal pickedSkill(string skillName)
+
+  onVisibleChanged: if (!visible) hoveredSkill = ""
 
   content: ColumnLayout {
     spacing: 5
@@ -49,7 +52,13 @@ SideBar {
             if (typeof soundManager != "undefined")
               soundManager.play("ui/tiny-btn-click");
           }
-          onHoveredChanged: mouseCursor.setCurrentPointer(hovered ? MouseCursor.ActivePointer : MouseCursor.NormalPointer)
+          onHoveredChanged: {
+            mouseCursor.setCurrentPointer(hovered ? MouseCursor.ActivePointer : MouseCursor.NormalPointer);
+            if (hovered)
+              root.hoveredSkill = root.skills[index];
+            else if (root.hoveredSkill === root.skills[index])
+              root.hoveredSkill = "";
+          }
         }
 
         Label {

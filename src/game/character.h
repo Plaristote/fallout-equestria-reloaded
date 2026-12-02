@@ -46,13 +46,21 @@ public:
   int  getSneakAbility() const override;
   bool isBlockingPath() const override { return isAlive(); }
 
+  enum AttackFlag
+  {
+    AttackLethal     = 1,
+    AttackSanctioned = 2, // reserved for scripted damage
+    AttackWasHostile = 4  // dealer was already an enemy
+  };
+  Q_ENUM(AttackFlag)
+
   Q_INVOKABLE QJSValue getActions(); // TODO: either remove this, or replace actionQueue property with it
   bool             isUnconscious() const override { return unconscious || ParentType::isUnconscious(); }
   bool             hasInteractionOverlay() const override { return !isAlive(); }
 
   Q_INVOKABLE int   takeMitigableDamage(int damage, const QString& type, Character* dealer);
   Q_INVOKABLE int   takeDamage(int damage, Character* dealer);
-  Q_INVOKABLE int   takeSanctionedDamage(int damage, Character* dealer); // when one should not trigger consequences of assault
+  Q_INVOKABLE int   takeSanctionedDamage(int damage, Character* dealer);
   Q_INVOKABLE void  attackedBy(Character* dealer);
   Q_INVOKABLE Character* getLastKiller() const { return lastKiller; }
   Q_INVOKABLE bool  useActionPoints(int amount = 1, const QString& motive = "");
@@ -73,7 +81,7 @@ signals:
   void requireJoinCombat();
   void joinedCombat();
   void characterKill(Character* victim, Character* killer);
-  void attacked(Character* dealer, int damage, bool lethal, bool sanctioned);
+  void attacked(Character* dealer, int damage, int flags);
   void moraleChanged();
   void attacksOnSightChanged();
 
@@ -86,6 +94,7 @@ private:
 
   int  applyDamage(int damage, Character* dealer, bool sanctioned);
   void reactToAttack(Character* dealer, bool sanctioned);
+  void notifyAttack(Character* dealer, int damage, bool lethal, bool sanctioned, bool wasHostile);
   QPointer<Character> lastKiller;
 
   ActionQueue* actionQueue;

@@ -1,5 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
+import "./StatusChips" as StatusChips
 
 Flow {
   id: root
@@ -7,6 +8,11 @@ Flow {
   signal openCharacterSheet()
   flow: Flow.TopToBottom
   spacing: 4
+  property alias levelHeat: heatChip.levelHeat
+
+  StatusChips.Heat {
+    id: heatChip
+  }
 
   StatusChip {
     visible: root.levelController.player.statistics.hasLeveledUp
@@ -26,25 +32,9 @@ Flow {
 
   Repeater {
     model: root.levelController.player.statistics.buffs
-    delegate: StatusChip {
-      id: chip
+    delegate: StatusChips.Buff {
       required property int index
-      readonly property QtObject buff: root.levelController.player.getBuff(root.levelController.player.statistics.buffs[index])
-      readonly property string descriptionKey: `cmap.descriptions.buffs.${buff.name}`
-      readonly property string translatedDescription: i18n.t(descriptionKey)
-
-      label: i18n.t(`cmap.buffs.${buff.name}`)
-      description: translatedDescription === descriptionKey ? "" : translatedDescription
-      chargeCount: buff?.script?.charges || 0
-
-      function updateChargeCount() {
-        chip.chargeCount = buff.getVariable("charges");
-      }
-
-      Connections {
-        target: chip.buff
-        function onVariableChanged(name, value) { updateChargeCount(); }
-      }
-    } // END StatusChip
+      buff: root.levelController.player.getBuff(root.levelController.player.statistics.buffs[index])
+    }
   }
 }

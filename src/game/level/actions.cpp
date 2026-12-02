@@ -6,7 +6,12 @@
 
 ActionsComponent::ActionsComponent(QObject *parent) : ParentType(parent)
 {
+  connect(this, &CursorComponent::mouseModeChanged, this, &ActionsComponent::activeSkillChanged);
+}
 
+QString ActionsComponent::getActiveSkill() const
+{
+  return interactionType == SkillUse && mouseMode == TargetCursor ? activeSkill : QString();
 }
 
 void ActionsComponent::unsetActiveItem()
@@ -50,6 +55,7 @@ void ActionsComponent::resetInteractionMode()
   interactionType = NoInteraction;
   activeSkill     = "";
   unsetActiveItem();
+  emit activeSkillChanged();
 }
 
 void ActionsComponent::onActiveItemChanged()
@@ -100,6 +106,7 @@ void ActionsComponent::useSkill(const QString &skill)
     targetList.findNearbyTargets(allDynamicObjects());
     emit activeItemChanged();
     emit mouseModeChanged();
+    emit activeSkillChanged();
   }
 }
 

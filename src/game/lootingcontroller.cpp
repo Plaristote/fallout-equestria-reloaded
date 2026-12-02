@@ -66,9 +66,6 @@ bool LootingController::takeAll()
         emit finished();
         return false;
       }
-    }
-    for (InventoryItem* item : list)
-    {
       target->getInventory()->removeItem(item);
       character->getInventory()->addItem(item);
     }
