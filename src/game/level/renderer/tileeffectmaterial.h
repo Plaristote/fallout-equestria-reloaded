@@ -5,9 +5,11 @@
 #include <QPointF>
 #include <QSizeF>
 #include <QSGTexture>
+#include <memory>
 
 class TileEffectMaterial : public QSGMaterial
 {
+  typedef std::shared_ptr<QSGTexture> QSGTexturePtr;
 public:
   TileEffectMaterial();
 
@@ -15,21 +17,21 @@ public:
   QSGMaterialShader* createShader(QSGRendererInterface::RenderMode) const override;
   int                compare(const QSGMaterial*) const override;
 
-  QSGTexture* sourceTexture = nullptr;
-  QPointF     clipOrigin;
+  QSGTexture*   sourceTexture = nullptr;
+  QPointF       clipOrigin;
 
   // PlayerCropCircle
-  bool        withClipping = false;
-  QPointF     centerPoint;   // in this sprite's local pixel space
-  qreal       radius     = 0;
-  qreal       smoothEdge = 0;
+  bool          withClipping = false;
+  QPointF       centerPoint;   // in this sprite's local pixel space
+  qreal         radius     = 0;
+  qreal         smoothEdge = 0;
 
   // AmbientLight
-  bool        withDaylight = false;
-  QColor      ambientColor;
-  QSGTexture* maskTexture = nullptr;
-  QPointF     maskOrigin; // this sprite's position within maskTexture, in pixels
-  QSizeF      maskSize; // in pixels
+  bool          withDaylight = false;
+  QColor        ambientColor;
+  QSGTexturePtr maskTexture;
+  QPointF       maskOrigin; // this sprite's position within maskTexture, in pixels
+  QSizeF        maskSize; // in pixels
 };
 
 class TileEffectMaterialShader : public QSGMaterialShader

@@ -11,7 +11,7 @@ TileEffectNode::TileEffectNode()
   setFlag(QSGNode::OwnsMaterial, true);
 }
 
-void TileEffectNode::updateGeometry(const QRectF &rect, const QRectF &sourceRectPx, const QSize &textureSize)
+void TileEffectNode::updateGeometry(const QRectF& rect, const QRectF& sourceRectPx, const QSize& textureSize)
 {
   QRectF uv(0, 0, 1, 1);
   if (textureSize.width() > 0 && textureSize.height() > 0)
@@ -34,7 +34,7 @@ void TileEffectNode::setTexture(QSGTexture *texture)
   markDirty(QSGNode::DirtyMaterial);
 }
 
-void TileEffectNode::setCropCircle(bool enabled, const QPointF &centerPointLocalPx, qreal radius, qreal smoothEdge)
+void TileEffectNode::setCropCircle(bool enabled, const QPointF& centerPointLocalPx, qreal radius, qreal smoothEdge)
 {
   m_material->withClipping = enabled;
   m_material->centerPoint = centerPointLocalPx;
@@ -43,8 +43,8 @@ void TileEffectNode::setCropCircle(bool enabled, const QPointF &centerPointLocal
   markDirty(QSGNode::DirtyMaterial);
 }
 
-void TileEffectNode::setDaylight(bool enabled, const QColor &ambientColor, QSGTexture *maskTexture,
-                                  const QPointF &maskOriginPx, const QSizeF &maskSizePx)
+void TileEffectNode::setDaylight(bool enabled, const QColor& ambientColor, const std::shared_ptr<QSGTexture>& maskTexture,
+                                  const QPointF& maskOriginPx, const QSizeF& maskSizePx)
 {
   m_material->withDaylight = enabled;
   m_material->ambientColor = ambientColor;

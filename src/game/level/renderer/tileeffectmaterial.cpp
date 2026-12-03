@@ -156,7 +156,7 @@ void TileEffectMaterialShader::updateSampledImage(RenderState &state, int bindin
       return;
     material->maskTexture->setFiltering(QSGTexture::Linear);
     material->maskTexture->commitTextureOperations(state.rhi(), state.resourceUpdateBatch());
-    *texture = material->maskTexture;
+    *texture = material->maskTexture.get();
     return;
   }
 }

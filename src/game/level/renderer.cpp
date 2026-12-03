@@ -179,7 +179,7 @@ static void appendQSGNode(QSGNode* root, QSGNode* node, qreal opacity)
   }
 }
 
-void LevelRenderer::syncNodeTree(QSGNode *root, const std::vector<RenderItem> &sortedItems)
+void LevelRenderer::syncNodeTree(QSGNode *root, const std::vector<RenderItem>& sortedItems)
 {
   // Most optimal way would be some sort of diff. In theory.
   // But we'll rebuild the tree at each frame. Works in practice.
@@ -188,8 +188,8 @@ void LevelRenderer::syncNodeTree(QSGNode *root, const std::vector<RenderItem> &s
   const QPointF playerAnchor              = cropCircleGloballyEnabled ? playerCropCircleCenter() : QPointF();
   const QColor  tintColor                 = daylightGloballyEnabled ? m_levelController->getAmbientColor() : QColor();
 
-  QSGTexture *maskTexture = m_daylightMask ? m_daylightMask->texture() : nullptr;
-  const QSizeF maskSize   = m_daylightMask ? m_daylightMask->rect().size() : QSizeF();
+  auto         maskTexture = m_daylightMask ? m_daylightMask->texture() : nullptr;
+  const QSizeF maskSize    = m_daylightMask ? m_daylightMask->rect().size() : QSizeF();
 
   if (daylightGloballyEnabled)
     ensureDummyDarkMaskTexture();
@@ -228,7 +228,7 @@ void LevelRenderer::syncNodeTree(QSGNode *root, const std::vector<RenderItem> &s
         if (item.usesDaylightMask && maskTexture)
           node->setDaylight(true, tintColor, maskTexture, item.maskLocalOrigin, maskSize);
         else
-          node->setDaylight(true, tintColor, m_dummyDarkMaskTexture.get(), QPointF(0, 0), QSizeF(1, 1));
+          node->setDaylight(true, tintColor, m_dummyDarkMaskTexture, QPointF(0, 0), QSizeF(1, 1));
       }
       else
       {

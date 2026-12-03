@@ -64,13 +64,13 @@ private:
   void         ensureDummyDarkMaskTexture();
   bool         readyToRumble();
   QSGNode*     updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *) override;
-  void         syncNodeTree(QSGNode *root, const std::vector<RenderItem> &sortedItems);
+  void         syncNodeTree(QSGNode *root, const std::vector<RenderItem>& sortedItems);
 
   LevelTask*                            m_levelController = nullptr;
   qreal                                 m_originX = 0;
   QElapsedTimer                         m_elapsedTimer;
   std::unique_ptr<TextureCache>         m_textureCache; // lazily created in updatePaintNode/readyToRumble
-  std::unique_ptr<QSGTexture>           m_dummyDarkMaskTexture;
+  std::shared_ptr<QSGTexture>           m_dummyDarkMaskTexture;
   ItemsRenderers                        m_itemsRenderers;
   DynamicObjectsRenderer*               m_objectsRenderer = nullptr;
   WallsRenderer*                        m_wallsRenderer = nullptr;

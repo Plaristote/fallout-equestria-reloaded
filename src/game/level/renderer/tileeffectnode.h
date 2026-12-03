@@ -17,7 +17,7 @@ public:
   void setTexture(QSGTexture *texture);
   void updateGeometry(const QRectF &rect, const QRectF &sourceRectPx, const QSize &textureSize);
   void setCropCircle(bool enabled, const QPointF &centerPointLocalPx, qreal radius, qreal smoothEdge);
-  void setDaylight(bool enabled, const QColor &ambientColor, QSGTexture *maskTexture, const QPointF &maskOriginPx, const QSizeF &maskSizePx);
+  void setDaylight(bool enabled, const QColor &ambientColor, const std::shared_ptr<QSGTexture>& maskTexture, const QPointF &maskOriginPx, const QSizeF &maskSizePx);
 
 private:
   QSGGeometry*        m_geometry;

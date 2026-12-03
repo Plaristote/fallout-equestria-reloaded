@@ -22,8 +22,8 @@ public:
   void setTilemap(TileMap *tilemap, int floor);
   void update(QQuickWindow *window);
 
-  QSGTexture* texture() const { return m_maskTexture.get(); }
-  QRectF      rect() const { return m_maskRect; }
+  std::shared_ptr<QSGTexture> texture() const { return m_maskTexture; }
+  QRectF                      rect() const { return m_maskRect; }
 
 private:
   LightLayerMask& ensureLightLayerMask(TileLayer *light);
@@ -43,7 +43,7 @@ private:
   qreal              m_wallHeight;
 
   QHash<TileLayer*, LightLayerMask> m_lightMasks;
-  std::unique_ptr<QSGTexture>       m_maskTexture;
+  std::shared_ptr<QSGTexture>       m_maskTexture;
   QRectF                            m_maskRect;
   QVector<QMetaObject::Connection>  m_lightingConnections;
 };
