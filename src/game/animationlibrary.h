@@ -102,9 +102,8 @@ public:
   QString getCharacterSpriteFormat() const { return "png"; }
   QString getCharacterSpriteName(const CharacterSpriteDescriptor&) const;
   QString getCharacterSpriteFilepath(const CharacterSpriteDescriptor&) const;
-  bool hasSpriteSheetBeenPreRendered(const CharacterSpriteDescriptor&) const;
   void registerCharacterSpriteSheet(const CharacterSpriteDescriptor&);
-  void prerenderCharacterSpriteSheet(const CharacterSpriteDescriptor&);
+  bool prerenderCharacterSpriteSheet(const CharacterSpriteDescriptor&, const QString& filepath) const;
 
 signals:
   void initialized();

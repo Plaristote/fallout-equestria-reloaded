@@ -1,5 +1,6 @@
 #include "layeredspritesheet.h"
 #include <QPainter>
+#include <QSaveFile>
 
 LayeredSpriteSheet::LayeredSpriteSheet(QSize size) : QImage(size, QImage::Format_ARGB32)
 {
@@ -15,29 +16,42 @@ void LayeredSpriteSheet::addLayer(const QImage& source)
   painter.end();
 }
 
-void LayeredSpriteSheet::addColorLayer(QColor color, const QImage &mask)
+void LayeredSpriteSheet::addColorLayer(QColor color, const QImage& mask)
 {
-  if (color != Qt::transparent)
+  if (!color.isValid() || color.alpha() == 0 || mask.isNull())
+    return ;
+  const QImage source = mask.convertToFormat(QImage::Format_ARGB32);
+  const QRgb   tint   = color.rgba();
+  const int    width  = std::min(this->width(),  source.width());
+  const int    height = std::min(this->height(), source.height());
+  QImage       colorLayer(size(), QImage::Format_ARGB32);
+
+  colorLayer.fill(Qt::transparent);
+  for (int y = 0 ; y < height ; ++y)
   {
-    QImage   colorLayer(size(), QImage::Format_ARGB32);
-    QPainter painter;
+    const QRgb* input  = reinterpret_cast<const QRgb*>(source.constScanLine(y));
+    QRgb*       output = reinterpret_cast<QRgb*>(colorLayer.scanLine(y));
 
-    colorLayer.fill(Qt::transparent);
-    painter.begin(&colorLayer);
-    for (int x = 0 ; x < size().width() ; ++x)
+    for (int x = 0 ; x < width ; ++x)
     {
-      for (int y = 0 ; y < size().height() ; ++y)
-      {
-         QColor baseColor   = mask.pixelColor(x, y);
-         bool   blackish    = baseColor.red() == 0 && baseColor.green() == 0 && baseColor.blue() == 0;
+      bool notTransparent = qAlpha(input[x]) != 0;
+      bool notBlack       = (input[x] & RGB_MASK) != 0;
 
-         if (!blackish && baseColor.alpha() != QColor(Qt::transparent).alpha())
-           colorLayer.setPixelColor(x, y, color);
-      }
+      if (notTransparent && notBlack)
+        output[x] = tint;
     }
-    painter.end();
-    painter.begin(this);
-    painter.drawImage(0, 0, colorLayer);
-    painter.end();
   }
+  addLayer(colorLayer);
+}
+
+bool LayeredSpriteSheet::save(const QString& path, const QString& format)
+{
+  QSaveFile file(path);
+
+  if (file.open(QIODevice::WriteOnly))
+  {
+    return QImage::save(&file, format.toLatin1().constData())
+        && file.commit();;
+  }
+  return false;
 }

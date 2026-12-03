@@ -3,6 +3,7 @@
 
 # include "movement.h"
 # include "cmap/statmodel.h"
+# include <QPointer>
 
 class CharacterStatistics : public CharacterMovement
 {
@@ -31,12 +32,22 @@ public:
   void setUnique(bool value) { isUnique = value; }
   QString getDisplayName() const override;
 
+  Q_INVOKABLE void updateSpriteSheetFrom(QObject* source); // preview-related
+
 public slots:
   void updateSpriteSheet();
 
 private slots:
+  void scheduleSpriteSheetUpdate();
   void onCharacterSheetChanged();
   virtual void initializeFaction() = 0;
+
+private:
+  void setSpriteSheet(const QString& sheetName, Direction orientation);
+  void applySpriteSheet(bool reposition); // reposition carries on the current animation
+  QPointer<CharacterStatistics> appearanceSource;
+  bool spriteSheetUpdateScheduled = false;
+
 
 signals:
   void statisticsChanged();

@@ -11,14 +11,7 @@ Item {
   onCharacterChanged: initCharacter()
 
   function initCharacter() {
-    var armor = character.inventory.getEquippedItem("armor");
-
-    if (armor) {
-      model.inventory.addItemOfType(armor.itemType);
-      armor = model.inventory.getItemOfType(armor.itemType);
-      model.inventory.equipItem(armor, "armor");
-    }
-    model.updateSpriteSheet();
+    model.updateSpriteSheetFrom(character);
     model.setAnimation(animationName);
   }
 
@@ -27,6 +20,11 @@ Item {
     objectName: "sprite-preview"
     statistics: character.statistics
     onAnimationFinished: model.setAnimation(animationRepeat ? animationName : "idle")
+  }
+
+  Connections {
+    target: character ? character.inventory : null
+    function onEquippedItemsChanged() { initCharacter(); }
   }
 
   Connections {

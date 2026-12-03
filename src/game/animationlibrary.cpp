@@ -2,7 +2,12 @@
 #include "animationlibrary.h"
 #include "utils/layeredspritesheet.h"
 #include <QRegularExpression>
+#include <QCryptographicHash>
+#include <QDateTime>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QImageReader>
 #include <QJsonDocument>
 #include <QDebug>
 
@@ -386,8 +391,8 @@ QString AnimationLibrary::getCharacterSpriteName(const CharacterSpriteDescriptor
 {
   QStringList parts;
 
-  parts << descriptor.base << descriptor.bodyColor.name().replace('#', "") + QString::number(descriptor.bodyColor.alpha(), 16)
-        << descriptor.hair << descriptor.hairColor.name().replace('#', "") + QString::number(descriptor.bodyColor.alpha(), 16);
+  parts << descriptor.base << descriptor.bodyColor.name(QColor::HexArgb).mid(1)
+        << descriptor.hair << descriptor.hairColor.name(QColor::HexArgb).mid(1);
   parts << "static"  << (descriptor.baseStaticColor.isEmpty() ? "blank" : descriptor.baseStaticColor);
   parts << "overlay" << (descriptor.overLayer.isEmpty()       ? "blank" : descriptor.overLayer);
   parts << "armor"   << (descriptor.armor.isEmpty()           ? "blank" : descriptor.armor);
@@ -396,75 +401,126 @@ QString AnimationLibrary::getCharacterSpriteName(const CharacterSpriteDescriptor
   return parts.join('-');
 }
 
-QString AnimationLibrary::getCharacterSpriteFilepath(const CharacterSpriteDescriptor& descriptor) const
+// Bump this whenever the way spritesheets are composed changes, so that cached files get rebuilt
+static const int characterSpriteGeneratorVersion = 2;
+
+namespace
 {
-  return prerenderPath() + getCharacterSpriteName(descriptor) + '.' + getCharacterSpriteFormat();
+  struct SpriteLayer
+  {
+    QString path;            // resolved file path, empty when the asset is missing
+    QString requestedPath;
+    QColor  tint;
+    bool    optional = false;
+  };
 }
 
-bool AnimationLibrary::hasSpriteSheetBeenPreRendered(const CharacterSpriteDescriptor& descriptor) const
+static QString resolveImagePath(const QString& path)
 {
-  return QFile::exists(getCharacterSpriteFilepath(descriptor));
+  if (QFileInfo(path).isFile())
+    return path;
+  for (const QByteArray& format : QImageReader::supportedImageFormats())
+  {
+    const QString candidate = path + '.' + QString::fromLatin1(format);
+
+    if (QFileInfo(candidate).isFile())
+      return candidate;
+  }
+  return QString();
 }
 
-void AnimationLibrary::prerenderCharacterSpriteSheet(const CharacterSpriteDescriptor& descriptor)
+static QList<SpriteLayer> characterSpriteLayers(const CharacterSpriteDescriptor& descriptor)
 {
-  const QImage       baseImage(ASSETS_PATH + "sprites/characters/" + descriptor.base + ".png");
-  const QString      shadowPath(ASSETS_PATH + "sprites/characters/" + descriptor.base + "-shadow.png");
-  LayeredSpriteSheet spritesheet(baseImage.size());
-  const QHash<QString, QStringList> layers{
-    {"sprites/characters/armors",  QStringList{descriptor.armor}},
-    {"sprites/characters", descriptor.customLayers}
+  const QString root = ASSETS_PATH + "sprites/characters/";
+  QList<SpriteLayer> layers;
+  auto add = [&layers](const QString& path, QColor tint = QColor(), bool optional = false)
+  {
+    layers << SpriteLayer{resolveImagePath(path), path, tint, optional};
   };
 
-  if (QFile::exists(shadowPath))
-    spritesheet.addLayer(QImage(shadowPath));
-  spritesheet.addLayer(baseImage);
-  spritesheet.addColorLayer(descriptor.bodyColor, baseImage);
-  if (descriptor.baseStaticColor.length() > 0)
-    spritesheet.addLayer(QImage(ASSETS_PATH + "sprites/characters/" + descriptor.baseStaticColor + ".png"));
-  for (auto it = layers.begin() ; it != layers.end() ; ++it)
+  add(root + descriptor.base + "-shadow.png", QColor(), true);
+  add(root + descriptor.base + ".png", descriptor.bodyColor);
+  if (!descriptor.baseStaticColor.isEmpty())
+    add(root + descriptor.baseStaticColor + ".png");
+  if (!descriptor.armor.isEmpty())
+    add(root + "armors/" + descriptor.base + '/' + descriptor.armor);
+  for (const QString& layer : descriptor.customLayers)
+    add(root + descriptor.base + '/' + layer);
+  if (!descriptor.hair.isEmpty())
+    add(root + "hairstyles/" + descriptor.hair + ".png", descriptor.hairColor);
+  if (!descriptor.overLayer.isEmpty())
+    add(root + descriptor.overLayer + ".png", descriptor.bodyColor);
+  return layers;
+}
+
+QString AnimationLibrary::getCharacterSpriteFilepath(const CharacterSpriteDescriptor& descriptor) const
+{
+  QCryptographicHash hash(QCryptographicHash::Sha1);
+
+  hash.addData(QByteArray::number(characterSpriteGeneratorVersion));
+  hash.addData(getCharacterSpriteName(descriptor).toUtf8());
+  for (const SpriteLayer& layer : characterSpriteLayers(descriptor))
   {
-    for (const QString& layer : it.value())
+    const QFileInfo info(layer.path);
+
+    hash.addData(layer.path.toUtf8());
+    if (!layer.path.isEmpty())
     {
-      const QImage image(ASSETS_PATH + it.key() + '/' + descriptor.base + '/' + layer);
-      spritesheet.addLayer(image);
+      hash.addData(QByteArray::number(info.size()));
+      hash.addData(QByteArray::number(info.lastModified().toMSecsSinceEpoch()));
     }
   }
-  if (descriptor.hair.length() > 0)
-  {
-    QImage hairImage(ASSETS_PATH + "sprites/characters/hairstyles/" + descriptor.hair + ".png");
+  return prerenderPath() + descriptor.base + '-' + QString::fromLatin1(hash.result().toHex())
+       + '.' + getCharacterSpriteFormat();
+}
 
-    spritesheet.addLayer(hairImage);
-    spritesheet.addColorLayer(descriptor.hairColor, hairImage);
-  }
-  if (descriptor.overLayer.length() > 0)
-  {
-    QImage overLayer(ASSETS_PATH + "sprites/characters/" + descriptor.overLayer + ".png");
+bool AnimationLibrary::prerenderCharacterSpriteSheet(const CharacterSpriteDescriptor& descriptor, const QString& filepath) const
+{
+  const QString basePath = resolveImagePath(ASSETS_PATH + "sprites/characters/" + descriptor.base + ".png");
+  const QImage  baseImage(basePath);
 
-    spritesheet.addLayer(overLayer);
-    spritesheet.addColorLayer(descriptor.bodyColor, overLayer);
+  if (baseImage.isNull())
+  {
+    qWarning() << "!! Cannot build character spritesheet, missing base image for" << descriptor.base;
+    return false;
   }
-  QDir::current().mkpath(prerenderPath());
-  spritesheet.save(getCharacterSpriteFilepath(descriptor));
+
+  LayeredSpriteSheet spritesheet(baseImage.size());
+
+  for (const SpriteLayer& layer : characterSpriteLayers(descriptor))
+  {
+    const QImage image = layer.path.isEmpty() ? QImage() : QImage(layer.path);
+
+    if (!image.isNull())
+    {
+      spritesheet.addLayer(image);
+      spritesheet.addColorLayer(layer.tint, image);
+    }
+    else if (!layer.optional)
+      qWarning() << "!! Missing character sprite layer" << layer.requestedPath;
+  }
+  QDir().mkpath(prerenderPath());
+  if (spritesheet.save(filepath, getCharacterSpriteFormat()))
+    return true;
+  qWarning() << "!! Could not write character spritesheet" << filepath;
+  return false;
 }
 
 void AnimationLibrary::registerCharacterSpriteSheet(const CharacterSpriteDescriptor& descriptor)
 {
-  QString name = getCharacterSpriteName(descriptor);
+  const QString name = getCharacterSpriteName(descriptor);
 
   if (!data[name].isObject())
   {
-    QString filePath = getCharacterSpriteFilepath(descriptor);
-    QString preRenderPath;
-    QJsonObject spriteData;
+    const QString filepath = getCharacterSpriteFilepath(descriptor);
+    QJsonObject   spriteData;
 
-    if (!hasSpriteSheetBeenPreRendered(descriptor))
-      prerenderCharacterSpriteSheet(descriptor);
-    preRenderPath               = getCharacterSpriteFilepath(descriptor);
-    spriteData["defaultSource"] = preRenderPath;
+    if (!QFile::exists(filepath) && !prerenderCharacterSpriteSheet(descriptor, filepath))
+      return ;
+    spriteData["defaultSource"] = filepath;
     spriteData["cloneOf"]       = descriptor.cloneOf;
     data[name] = spriteData;
-    textures << spriteData["defaultSource"].toString();
-    images.insert(preRenderPath, QImage(filePath));
+    textures << filepath;
+    images.insert(filepath, QImage(filepath));
   }
 }

@@ -6,9 +6,9 @@
 CharacterStatistics::CharacterStatistics(QObject *parent) : ParentType(parent)
 {
   connect(this, &CharacterStatistics::characterSheetChanged, this, &CharacterStatistics::onCharacterSheetChanged);
-  connect(this, &CharacterStatistics::characterSheetChanged, this, &CharacterStatistics::updateSpriteSheet);
+  connect(this, &CharacterStatistics::characterSheetChanged, this, &CharacterStatistics::scheduleSpriteSheetUpdate);
   connect(this, &CharacterStatistics::statisticsChanged,     this, &CharacterStatistics::raceChanged);
-  connect(inventory, &Inventory::equippedItemsChanged,       this, &CharacterStatistics::updateSpriteSheet);
+  connect(inventory, &Inventory::equippedItemsChanged,       this, &CharacterStatistics::scheduleSpriteSheetUpdate);
 }
 
 QString CharacterStatistics::getDisplayName() const
@@ -105,31 +105,84 @@ void CharacterStatistics::onCharacterSheetChanged()
 
 void CharacterStatistics::updateSpriteSheet()
 {
+  applySpriteSheet(true);
+}
+
+void CharacterStatistics::updateSpriteSheetFrom(QObject* source)
+{
+  appearanceSource = qobject_cast<CharacterStatistics*>(source);
+  if (appearanceSource)
+    applySpriteSheet(true);
+}
+
+void CharacterStatistics::scheduleSpriteSheetUpdate()
+{
+  if (!spriteSheetUpdateScheduled)
+  {
+    spriteSheetUpdateScheduled = true;
+    QMetaObject::invokeMethod(this, std::bind(&CharacterStatistics::applySpriteSheet, this, false), Qt::QueuedConnection);
+  }
+}
+
+void CharacterStatistics::applySpriteSheet(bool reposition)
+{
+  spriteSheetUpdateScheduled = false;
   if (statistics)
   {
+    CharacterStatistics& equipmentSource = appearanceSource ? *appearanceSource : *this;
     const Race* raceController = statistics->getRaceController();
     auto* animationLibrary = AnimationLibrary::get();
-    auto  orientationBackup = getOrientation();
+    auto  orientationBackup = reposition ? getOrientation() : NoDir;
+    QString sheetName;
 
     if (raceController)
     {
-      CharacterSpriteDescriptor descriptor = raceController->getSpriteSheet(statistics);
-      InventoryItem* armor = inventory->getEquippedItem("armor");
-
-      if (armor)
-        descriptor.armor = armor->getAnimation();
-      if (descriptor.layered)
-      {
-        descriptor.customLayers = scriptCall("getSpriteSheetLayers").toString().split('+');
-        animationLibrary->registerCharacterSpriteSheet(descriptor);
-        setSpriteName(animationLibrary->getCharacterSpriteName(descriptor));
-      }
+      if (hasVariable("spriteOverride")) // ex: skeleton
+        sheetName = getVariable("spriteOverride").toString();
       else
-        setSpriteName(descriptor.base);
-      moveTo(getPoint());
-      onIdle();
-      setOrientation(orientationBackup);
+      {
+        CharacterSpriteDescriptor descriptor = raceController->getSpriteSheet(statistics);
+        InventoryItem* armor = equipmentSource.getInventory()->getEquippedItem("armor");
+
+        if (armor)
+          descriptor.armor = armor->getAnimation();
+        if (descriptor.layered)
+        {
+          const QJSValue layers = equipmentSource.scriptCall("getSpriteSheetLayers");
+
+          if (layers.isString())
+            descriptor.customLayers = layers.toString().split('+', Qt::SkipEmptyParts);
+          animationLibrary->registerCharacterSpriteSheet(descriptor);
+          sheetName = animationLibrary->getCharacterSpriteName(descriptor);
+        }
+        else
+          sheetName = descriptor.base;
+      }
+      setSpriteSheet(sheetName, orientationBackup);
     }
   }
 }
 
+void CharacterStatistics::setSpriteSheet(const QString& sheetName, Direction orientation)
+{
+  if (orientation != NoDir)
+  {
+    setSpriteName(sheetName);
+    moveTo(getPoint());
+    onIdle();
+    setOrientation(orientation);
+  }
+  else
+  {
+    const auto* animationLibrary = AnimationLibrary::get();
+    const QString source = animationLibrary->getAnimation(sheetName, getAnimation()).source;
+
+    if (getSpriteName() != sheetName || getSpriteSource() != source)
+    {
+      const QString animationName = getAnimationBaseName();
+
+      setSpriteName(sheetName);
+      setAnimation(animationName);
+    }
+  }
+}
