@@ -23,6 +23,7 @@ public:
   Q_INVOKABLE bool loadCharacterToZone(const QString& characterSheet, const TileZone* tileZone);
   Q_INVOKABLE void saveCharacterFromCurrentLevel(Character*);
   Q_INVOKABLE void detachCharacter(Character*);
+  Q_INVOKABLE void sendTo(Character*, const QString& level, int x, int y, int z = NULL_FLOOR);
   Q_INVOKABLE Character* getCharacter(const QString& characterSheet);
   Q_INVOKABLE void log();
 

@@ -139,6 +139,20 @@ void UniqueCharacterStorage::detachCharacter(Character* character)
   }
 }
 
+void UniqueCharacterStorage::sendTo(Character* character, const QString& level, int x, int y, int z)
+{
+  if (character)
+  {
+    QList<StorageSlot*>& storage = requireLevelStorage(level);
+    long time = Game::get()->getTimeManager()->getTimestamp();
+
+    detachCharacter(character);
+    character->setPosition(QPoint(x, y));
+    character->setCurrentFloor(z ? z : 0);
+    swapCharacterToStorage(character, storage);
+  }
+}
+
 bool UniqueCharacterStorage::swapCharacterToStorage(Character* character, QList<StorageSlot*>& storage)
 {
   for (auto it = levelToStorage.begin() ; it != levelToStorage.end() ; ++it)
