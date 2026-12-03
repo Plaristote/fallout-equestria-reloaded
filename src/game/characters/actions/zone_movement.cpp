@@ -7,7 +7,7 @@ bool ZoneMovementAction::trigger()
 {
   QRandomGenerator* random = QRandomGenerator::global();
   LevelGrid*        floorGrid = LevelTask::get()->getFloorGrid(zone->getFloor());
-  QList<QPoint>     candidates = zone->getPositions();
+  QList<QPoint>     candidates = zone->getAbsolutePositions();
 
   while (candidates.size())
   {

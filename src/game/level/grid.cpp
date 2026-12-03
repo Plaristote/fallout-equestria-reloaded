@@ -401,7 +401,7 @@ QPoint GridComponent::getClosestPosition(const TileZone* zone, QPoint ref) const
 
     for (int i = 0 ; i < size ; ++i)
     {
-      QPoint candidate = zone->getRelativePosition(i);
+      QPoint candidate = zone->getPositionAt(i);
       float candidateMatch = getDistance(candidate, ref);
 
       if (bestMatch == 0.f || candidateMatch < bestMatch)
