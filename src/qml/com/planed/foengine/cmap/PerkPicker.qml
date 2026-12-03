@@ -17,7 +17,7 @@ UiStyle.CustomDialog {
   width: Math.min(parent.width, 1000)
   height: 600
   onAccepted: {
-    characterSheet.togglePerk(perkList[currentIndex], true);
+    characterSheet.pickPerk(perkList[currentIndex]);
     perkList = characterSheet.getAvailablePerks();
     if (characterSheet.availablePerks > 0)
       open();

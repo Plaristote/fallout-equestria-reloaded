@@ -455,10 +455,23 @@ void StatModel::togglePerk(const QString &name, bool value)
         this->perks << perk.name;
       else
         this->perks.removeOne(perk.name);
-      availablePerks = availablePerks + (value ? -1 : 1);
       emit perksChanged();
-      emit availablePerksChanged();
       break ;
+    }
+  }
+}
+
+void StatModel::pickPerk(const QString& name)
+{
+  const int perkCount = perks.count();
+
+  if (availablePerks > 0)
+  {
+    togglePerk(name, true);
+    if (perks.count() > perkCount)
+    {
+      availablePerks--;
+      emit availablePerksChanged();
     }
   }
 }
