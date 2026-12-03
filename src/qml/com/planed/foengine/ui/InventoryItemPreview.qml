@@ -63,6 +63,15 @@ Pane {
 
     Text {
       Layout.fillWidth: true
+      visible: objectPreview.model.stolen === true
+      font.family: application.consoleFontName
+      font.pointSize: application.consoleFont.tinySize
+      text: i18n.t("Stolen")
+      color: "#ff5040"
+    }
+
+    Text {
+      Layout.fillWidth: true
       font.family: application.consoleFontName
       font.pointSize: application.consoleFont.tinySize
       text: i18n.t("Weight") + ": " + objectPreview.model.weight

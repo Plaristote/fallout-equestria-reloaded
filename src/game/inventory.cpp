@@ -33,6 +33,16 @@ void Inventory::addItem(InventoryItem* item)
     item->scriptCall(initialized ? "onAddedToInventory" : "onInitializedInventory", QJSValueList() << user->asJSValue());
 }
 
+bool Inventory::hasStolenItems() const
+{
+  for (const auto* item : std::as_const(items))
+  {
+    if (item->isStolen())
+      return true;
+  }
+  return false;
+}
+
 void Inventory::removeItem(InventoryItem *item)
 {
   if (isEquippedItem(item))
@@ -110,7 +120,7 @@ InventoryItem* Inventory::addItemOfType(const QString &name, int quantity)
 
   for (auto* inventoryItem : std::as_const(items))
   {
-    if (inventoryItem->getItemType() == name && inventoryItem->isGroupable())
+    if (inventoryItem->getItemType() == name && !inventoryItem->isStolen() && inventoryItem->isGroupable())
     {
       inventoryItem->add(quantity);
       return inventoryItem;

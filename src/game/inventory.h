@@ -50,6 +50,7 @@ public:
 
   Q_INVOKABLE int count(const QString& name) const;
   Q_INVOKABLE bool contains(InventoryItem* item) const { return items.contains(item); }
+  Q_INVOKABLE bool hasStolenItems() const;
   Q_INVOKABLE InventoryItem* findOne(QJSValue filter) const;
   Q_INVOKABLE QJSValue find(QJSValue filter) const;
 

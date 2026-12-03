@@ -3,6 +3,7 @@
 
 #include "../dynamicobject.h"
 #include <QJSValue>
+#include <QVariantMap>
 #include <QObject>
 
 class InventoryItem : public DynamicObject
@@ -19,6 +20,8 @@ class InventoryItem : public DynamicObject
   Q_PROPERTY(int         quantity    MEMBER quantity NOTIFY quantityChanged)
   Q_PROPERTY(int         value       READ getValue NOTIFY valueChanged)
   Q_PROPERTY(bool        isVirtual   READ isVirtual NOTIFY virtualChanged)
+  Q_PROPERTY(bool        stolen      READ isStolen NOTIFY stolenChanged)
+  Q_PROPERTY(QVariantMap stolenMark  READ getStolenMark WRITE setStolenMark NOTIFY stolenChanged)
   Q_PROPERTY(QStringList useModes    READ getUseModes NOTIFY useModesChanged)
   Q_PROPERTY(QString     useMode     MEMBER useMode NOTIFY useModeChanged)
   Q_PROPERTY(QString     defaultUseMode READ getDefaultMode NOTIFY itemTypeChanged)
@@ -31,11 +34,19 @@ public:
   void load(const QJsonObject&) override;
   void save(QJsonObject&) const override;
 
-  void setItemType(const QString& value) { itemType = value; emit itemTypeChanged(); }
+  void           setItemType(const QString& value) { itemType = value; emit itemTypeChanged(); }
   const QString& getItemType() const { return itemType; }
-  Q_INVOKABLE void add(int quantity = 1);
-  Q_INVOKABLE bool remove(int quantity = 1);
-  Q_INVOKABLE bool isGroupable(InventoryItem* = nullptr);
+
+  Q_INVOKABLE void           add(int quantity = 1);
+  Q_INVOKABLE bool           remove(int quantity = 1);
+  Q_INVOKABLE bool           isGroupable(InventoryItem* = nullptr);
+  Q_INVOKABLE InventoryItem* split(int quantity); // creates a clone of the item and splits the quantity
+  bool                       isStolen() const;
+  QVariantMap                getStolenMark() const;
+  Q_INVOKABLE void           setStolenMark(const QVariantMap&);
+  Q_INVOKABLE void           clearStolenMark();
+  Q_INVOKABLE bool           hasSameStolenMark(InventoryItem* other) const;
+
   int getInteractionDistance() const override { return 0; }
   QStringList getAvailableInteractions() override;
   int         getWeight() const;
@@ -90,6 +101,7 @@ signals:
   void useModesChanged();
   void useModeChanged();
   void ammoChanged();
+  void stolenChanged();
 
 private slots:
   void updateScript();
@@ -106,6 +118,7 @@ private:
   int ammo = 0;
   int maxAmmo = 0;
   bool virtualItem = false;
+  QVariantMap stolenMark;
 };
 
 #endif // INVENTORYITEM_H

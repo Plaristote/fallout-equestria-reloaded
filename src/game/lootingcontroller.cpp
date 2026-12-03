@@ -1,5 +1,6 @@
 #include "lootingcontroller.h"
 #include "game/leveltask.h"
+#include "game.h"
 
 LootingController::LootingController(QObject *parent) : QObject(parent)
 {
@@ -53,6 +54,11 @@ void LootingController::previousTarget()
   setTarget(dynamic_cast<StorageObject*>(availableTargets.at(currentIndex)));
 }
 
+void LootingController::announceTaken(InventoryItem* item)
+{
+  Game::get()->callScriptMethod("onItemLooted", QJSValueList() << target->asJSValue() << character->asJSValue() << item->asJSValue());
+}
+
 bool LootingController::takeAll()
 {
   if (target->getInventory()->getTotalWeight() <= getCapacityLeft())
@@ -66,6 +72,7 @@ bool LootingController::takeAll()
         emit finished();
         return false;
       }
+      announceTaken(item);
       target->getInventory()->removeItem(item);
       character->getInventory()->addItem(item);
     }
@@ -82,14 +89,18 @@ bool LootingController::take(InventoryItem* item, int quantity)
     {
       if (quantity == item->getQuantity())
       {
+        announceTaken(item);
         target->getInventory()->removeItem(item);
         character->getInventory()->addItem(item);
         return true;
       }
       else if (quantity < item->getQuantity())
       {
+        InventoryItem* part = item->split(quantity);
+
+        announceTaken(part);
         item->remove(quantity);
-        character->getInventory()->addItemOfType(item->getItemType(), quantity);
+        character->getInventory()->addItem(part);
         return true;
       }
     }
@@ -111,8 +122,18 @@ bool LootingController::drop(InventoryItem* item, int quantity)
     }
     else if (item->getQuantity() > quantity)
     {
-      item->remove(quantity);
-      target->getInventory()->addItemOfType(item->getObjectName(), quantity);
+      if (item->isStolen())
+      {
+        InventoryItem* part = item->split(quantity);
+
+        item->remove(quantity);
+        target->getInventory()->addItem(part);
+      }
+      else
+      {
+        item->remove(quantity);
+        target->getInventory()->addItemOfType(item->getObjectName(), quantity);
+      }
       return true;
     }
   }

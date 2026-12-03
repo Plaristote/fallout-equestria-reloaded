@@ -49,6 +49,7 @@ signals:
   void currentNpcInventoryChanged();
 
 private:
+  bool refusesStolenGoods();
   void itemTransfer(Inventory* from, Inventory* to, InventoryItem* item, int amount);
   QQmlListProperty<Inventory> getNpcInventories() { return QQmlListProperty<Inventory>(this, &npcInventories); }
   QStringList getNpcInventoryTitles() const { return npcInventoryTitles.values(); }

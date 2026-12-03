@@ -493,6 +493,11 @@ void Game::onDiplomacyUpdate(const QStringList& factions, bool enemy)
   }
 }
 
+QJSValue Game::callScriptMethod(const QString& name, const QJSValueList& args)
+{
+  return script && script->hasMethod(name) ? script->call(name, args) : QJSValue();
+}
+
 // TODO replace  with scriptcontroller::callvunction
 QJSValue Game::scriptCall(QJSValue callable, const QJSValueList& args, const QString&)
 {

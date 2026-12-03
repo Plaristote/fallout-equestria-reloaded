@@ -43,6 +43,7 @@ signals:
 private:
   void initializeAvailableTargets(StorageObject*);
   void setTarget(StorageObject*);
+  void announceTaken(InventoryItem*);
 
   StorageObject* target;
   Character*     character;

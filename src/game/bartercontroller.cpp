@@ -1,6 +1,7 @@
 #include "bartercontroller.h"
 #include "inventory.h"
 #include "game.h"
+#include "characterdialog.h"
 
 BarterController::BarterController(QObject* parent) : QObject(parent)
 {
@@ -43,8 +44,26 @@ bool BarterController::isFreeBarter() const
   return false;
 }
 
+bool BarterController::refusesStolenGoods()
+{
+  if (!playerStash->hasStolenItems())
+    return false;
+  QJSEngine& engine = Game::get()->getScriptEngine();
+  QJSValueList params;
+
+  params << npc->asJSValue() << engine.newQObject(playerStash);
+  if (!Game::get()->callScriptMethod("onStolenGoodsOffered", params).toBool())
+    return false;
+  closeBarter();
+  if (auto* dialog = qobject_cast<CharacterDialog*>(parent()))
+    emit dialog->dialogEnded();
+  return true;
+}
+
 bool BarterController::agreeToBarter()
 {
+  if (refusesStolenGoods())
+    return false;
   if (isFreeBarter())
     return true;
   if (script && script->hasMethod("acceptBarter"))
@@ -112,6 +131,13 @@ void BarterController::itemTransfer(Inventory *from, Inventory *to, InventoryIte
     {
       from->removeItem(item);
       to->addItem(item);
+    }
+    else if (item->isStolen())
+    {
+      InventoryItem* part = item->split(amount);
+
+      item->remove(amount);
+      to->addItem(part);
     }
     else
     {

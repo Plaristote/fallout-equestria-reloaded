@@ -132,7 +132,66 @@ bool InventoryItem::isGroupable(InventoryItem* other)
   }
   else if (other)
     result = result && getItemType() == other->getItemType();
+  if (other && !hasSameStolenMark(other))
+    result = false;
   return result;
+}
+
+bool InventoryItem::isStolen() const
+{
+  return !getStolenMark().isEmpty();
+}
+
+QVariantMap InventoryItem::getStolenMark() const
+{
+  if (stolenMark.isEmpty())
+    return QVariantMap();
+  const qlonglong expires = stolenMark.value("expires", 0).toLongLong();
+
+  if (expires > 0)
+  {
+    auto* timeManager = Game::get()->getTimeManager();
+
+    if (timeManager && timeManager->getTimestamp() >= expires)
+      return QVariantMap();
+  }
+  return stolenMark;
+}
+
+void InventoryItem::setStolenMark(const QVariantMap& value)
+{
+  stolenMark = value;
+  emit stolenChanged();
+}
+
+void InventoryItem::clearStolenMark()
+{
+  if (!stolenMark.isEmpty())
+  {
+    stolenMark.clear();
+    emit stolenChanged();
+  }
+}
+
+bool InventoryItem::hasSameStolenMark(InventoryItem* other) const
+{
+  const QVariantMap mark = getStolenMark();
+  const QVariantMap otherMark = other ? other->getStolenMark() : QVariantMap();
+
+  return mark.value("origin") == otherMark.value("origin")
+      && mark.value("level")  == otherMark.value("level")
+      && mark.isEmpty() == otherMark.isEmpty();
+}
+
+InventoryItem* InventoryItem::split(int amount)
+{
+  QJsonObject data;
+  auto* copy = new InventoryItem();
+
+  save(data);
+  data["quantity"] = amount;
+  copy->load(data);
+  return copy;
 }
 
 QStringList InventoryItem::getUseModes() const
@@ -458,6 +517,8 @@ void InventoryItem::save(QJsonObject& data) const
   if (virtualItem)
     data["virtual"] = virtualItem;
   data["useMode"] = useMode;
+  if (!stolenMark.isEmpty())
+    data["stolenMark"] = QJsonObject::fromVariantMap(stolenMark);
   if (ammo > 0)
     data["ammo"] = ammo;
   if (maxAmmo > 0)
@@ -472,6 +533,7 @@ void InventoryItem::load(const QJsonObject& data)
   quantity = data["quantity"].toInt(1);
   virtualItem = data["virtual"].toBool();
   useMode = data["useMode"].toString();
+  stolenMark = data["stolenMark"].toObject().toVariantMap();
   ammo = data["ammo"].toInt(0);
   maxAmmo = data["maxAmmo"].toInt(0);
   DynamicObject::load(data);
@@ -479,4 +541,5 @@ void InventoryItem::load(const QJsonObject& data)
   emit quantityChanged();
   emit objectNameChanged();
   emit useModeChanged();
+  emit stolenChanged();
 }

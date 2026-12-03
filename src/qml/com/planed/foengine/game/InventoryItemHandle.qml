@@ -42,6 +42,23 @@ Rectangle {
     ParentChange { target: itemRectangle; parent: itemRectangle.dragZone }
     PropertyChanges { target: itemRectangle; z: 3 }
   }
+  // Stolen goods (see incident scripts) are marked until the mark wears off
+  Rectangle {
+    visible: inventoryItem && inventoryItem.stolen
+    anchors { top: parent.top; left: parent.left; topMargin: 3; leftMargin: 3 }
+    width: stolenLabel.width + 6
+    height: stolenLabel.height + 2
+    radius: 3
+    color: "#c02820"
+    Text {
+      id: stolenLabel
+      anchors.centerIn: parent
+      text: i18n.t("Stolen")
+      font.family: application.consoleFontName
+      font.pointSize: application.consoleFont.tinySize
+      color: "white"
+    }
+  }
   Text {
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.bottom: parent.bottom
