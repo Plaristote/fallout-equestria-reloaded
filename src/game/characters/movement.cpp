@@ -36,13 +36,15 @@ void CharacterMovement::moveTo(Point target)
   {
     QString animationName;
     QPoint  renderPosition = level->getRenderPositionForTile(target.x, target.y, target.z);
+    QString mode = getCurrentMovementMode();
 
+    applyMovementSpeed();
     renderPosition.ry() -= targetGrid->getTilemap()->getTileSize().height() / 4;
     lookTo(target.x, target.y);
-    animationName = movementMode + '-' + getOrientationName();
+    animationName = mode + '-' + getOrientationName();
     moveToCoordinates(renderPosition);
     if (getCurrentAnimation() != animationName)
-      setAnimation(movementMode);
+      setAnimation(mode);
     originGrid->extractObject(this);
     targetGrid->insertObject(this, target.x, target.y);
     targetGrid->triggerZone(this, target.x, target.y);
@@ -52,8 +54,18 @@ void CharacterMovement::moveTo(Point target)
 
 void CharacterMovement::setMovementMode(const QString& mode)
 {
-  movementMode  = mode;
-  movementSpeed = mode == "walking" ? 125 : 260;
+  movementMode = mode;
+  applyMovementSpeed();
+}
+
+QString CharacterMovement::getCurrentMovementMode() const
+{
+  return isForcedToRun() ? QStringLiteral("running") : movementMode;
+}
+
+void CharacterMovement::applyMovementSpeed()
+{
+  movementSpeed = getCurrentMovementMode() == "walking" ? 125 : 260;
 }
 
 void CharacterMovement::onIdle()

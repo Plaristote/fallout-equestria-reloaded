@@ -48,6 +48,13 @@ bool Character::shouldJoinFight() const
   return canJoin && !unconscious && morale > 0 && hasLivingEnemiesInSight();
 }
 
+bool Character::isForcedToRun() const
+{
+  auto* level = LevelTask::get();
+
+  return level && level->isInCombat(const_cast<Character*>(this));
+}
+
 void Character::onActionQueueCompleted()
 {
   scriptCall("onActionQueueCompleted");

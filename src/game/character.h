@@ -91,6 +91,7 @@ private slots:
 
 private:
   virtual QString getScriptPath() const override { return SCRIPTS_PATH + "characters"; }
+  bool isForcedToRun() const override;
 
   int  applyDamage(int damage, Character* dealer, bool sanctioned);
   void reactToAttack(Character* dealer, bool sanctioned);
