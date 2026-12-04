@@ -55,6 +55,8 @@ public:
   Q_INVOKABLE float       getDistance(int ax, int ay, int bx, int by) const { return getDistance(QPoint(ax, ay), QPoint(bx, by)); }
   Q_INVOKABLE QPoint      getClosestPosition(const TileZone* zone, QPoint) const;
   Q_INVOKABLE int         getVisionQuality(int ax, int ay, int bx, int by) const;
+  Q_INVOKABLE QJSValue    getBlastArea(int x, int y, int radius, unsigned int floor = NULL_FLOOR);
+  Q_INVOKABLE QPoint      getThrowLanding(int fromX, int fromY, int toX, int toY, unsigned int floor = NULL_FLOOR) const;
   Q_INVOKABLE QJSValue    getCharactersBetween(int ax, int ay, int bx, int by, unsigned int floor = NULL_FLOOR) const;
   Q_INVOKABLE TileZone*   getTileZone(const QString& name) const;
   TileZone*               getTileZone(std::function<bool(const TileZone&)>) const;
@@ -76,6 +78,7 @@ protected slots:
   void         onPathBlockedChanged(DynamicObject*);
 
 protected:
+  void collectEdgeDoors(unsigned char floor, QVector<Doorway*>&) const;
   void addCharacterObserver(Character*, QMetaObject::Connection);
   void setGridObjectPosition(DynamicObject*, int x, int y, unsigned char floor);
   void setRenderObjectPosition(DynamicObject*, int x, int y);

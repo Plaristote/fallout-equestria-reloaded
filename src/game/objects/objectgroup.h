@@ -4,6 +4,7 @@
 #include "components/controlzone.h"
 #include "../dynamicobject.h"
 #include <QQmlListProperty>
+#include <QSet>
 
 class ObjectFactory;
 
@@ -48,6 +49,7 @@ public:
   void                       eachObject(std::function<void(DynamicObject*)>) const;
   void                       eachGroup(std::function<void(ObjectGroup*)>) const;
   QVector<DynamicObject*>    findDynamicObjects(std::function<bool (DynamicObject&)> compare) const;
+  QSet<DynamicObject*>       findDynamicObjectSet(std::function<bool (DynamicObject&)> compare) const;
   QVector<DynamicObject*>    allDynamicObjects() const;
   QList<ObjectGroup*>        allObjectGroups() const;
   void                       collectObjects(QVector<DynamicObject*>&) const;

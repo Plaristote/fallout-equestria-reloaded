@@ -317,6 +317,12 @@ QVector<DynamicObject*> ObjectGroup::findDynamicObjects(std::function<bool (Dyna
   return results;
 }
 
+QSet<DynamicObject*> ObjectGroup::findDynamicObjectSet(std::function<bool (DynamicObject &)> compare) const
+{
+  auto array = findDynamicObjects(compare);
+  return QSet<DynamicObject*>(array.begin(), array.end());
+}
+
 DynamicObject* ObjectGroup::findObject(std::function<bool (DynamicObject&)> compare) const
 {
   for (DynamicObject* object : objects)
