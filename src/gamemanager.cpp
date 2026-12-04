@@ -177,6 +177,17 @@ void GameManager::setWithCameraTracking(bool value)
   emit withCameraTrackingChanged();
 }
 
+void GameManager::setTutorialsEnabled(bool value)
+{
+  if (value != TutorialManager::isEnabled())
+  {
+    TutorialManager::setEnabled(value);
+    if (currentGame)
+      currentGame->getTutorials()->onEnabledChanged();
+    emit tutorialsEnabledChanged();
+  }
+}
+
 QString GameManager::getSaveDirectoryPath()
 {
   return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/saves";

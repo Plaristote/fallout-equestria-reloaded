@@ -12,6 +12,8 @@
     "movementMode": "Режим передвижения",
     "musicVolume": "Громкость музыки",
     "soundEffectsVolume": "Громкость эффектов",
+    "resetTutorials": "Сбросить обучение",
+    "tutorials": "Показывать обучение",
     "title": {
       "interface": "Интерфейс",
       "sounds": "Звуки",

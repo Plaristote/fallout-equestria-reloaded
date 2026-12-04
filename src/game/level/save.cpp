@@ -1,6 +1,5 @@
 #include "save.h"
 #include "game.h"
-#include "tutorialcomponent.h"
 #include <QJsonArray>
 
 static void injectUniqueCharacters()
@@ -14,15 +13,6 @@ static void injectUniqueCharacters()
 SaveComponent::SaveComponent(QObject *parent) : ParentType{parent}
 {
 
-}
-
-void SaveComponent::loadTutorial()
-{
-  if (TutorialComponent::hasTutorialForLevel(name))
-  {
-    tutorial = new TutorialComponent(this);
-    emit tutorialChanged();
-  }
 }
 
 void SaveComponent::load(const QString& levelName, DataEngine* dataEngine)
@@ -44,7 +34,6 @@ void SaveComponent::load(const QString& levelName, DataEngine* dataEngine)
     passElapsedTime(lastUpdate.toInt());
   else
     injectUniqueCharacters();
-  loadTutorial();
   if (!initialized)
     scriptCall("initialize");
 }

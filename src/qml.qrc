@@ -4,6 +4,9 @@
         <file>assets/locales/options.en.json</file>
         <file>assets/locales/options.fr.json</file>
         <file>assets/locales/options.ru.json</file>
+        <file>assets/locales/tutorial.en.json</file>
+        <file>assets/locales/tutorial.fr.json</file>
+        <file>assets/locales/tutorial.ru.json</file>
         <file>assets/fonts/fallout.ttf</file>
         <file>assets/fonts/JH_FALLOUT.TTF</file>
         <file>assets/ui/menuButton/active.png</file>

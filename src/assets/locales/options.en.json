@@ -12,11 +12,13 @@
     "movementMode": "Movement mode",
     "musicVolume": "Music volume",
     "soundEffectsVolume": "Sound effects volume",
+    "resetTutorials": "Reset tutorials",
     "title": {
       "interface": "Interface",
       "sounds": "Audio",
       "gameplay": "Gameplay"
     },
+    "tutorials": "Show tutorials",
     "withCameraTracking": "Camera tracks the player",
     "withPlayerCropCircle": "Crop walls around the player"
   }

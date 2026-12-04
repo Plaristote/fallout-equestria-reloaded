@@ -12,11 +12,13 @@
     "movementMode": "Mode de déplacement",
     "musicVolume": "Volume de la musique",
     "soundEffectsVolume": "Volume des effets sonores",
+    "resetTutorials": "Réinitialiser les tutoriels",
     "title": {
       "interface": "Interface",
       "sounds": "Audio",
       "gameplay": "Options de jeu"
     },
+    "tutorials": "Afficher les tutoriels",
     "withCameraTracking": "Suivre le joueur avec la caméra",
     "withPlayerCropCircle": "Invisibiliser les murs autour du joueur"
   }

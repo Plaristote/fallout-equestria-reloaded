@@ -19,23 +19,25 @@
 # include "game/promptdialog.h"
 # include "game/dices.hpp"
 # include "game/gamelog.h"
+# include "game/tutorialmanager.h"
 
 class Game : public StorableObject
 {
   Q_OBJECT
 
-  Q_PROPERTY(GameLog*        messageLog  MEMBER messageLog CONSTANT)
-  Q_PROPERTY(QJSValue        script      READ getScriptObject CONSTANT)
-  Q_PROPERTY(LevelTask*      level       MEMBER currentLevel NOTIFY levelChanged)
-  Q_PROPERTY(WorldMap*       worldmap    MEMBER worldmap CONSTANT)
-  Q_PROPERTY(Character*      player      MEMBER player CONSTANT)
-  Q_PROPERTY(CharacterParty* playerParty MEMBER playerParty CONSTANT)
-  Q_PROPERTY(DataEngine*     dataEngine  MEMBER dataEngine CONSTANT)
-  Q_PROPERTY(WorldDiplomacy* diplomacy   READ getDiplomacy CONSTANT)
-  Q_PROPERTY(TimeManager*    timeManager MEMBER timeManager CONSTANT)
-  Q_PROPERTY(TaskRunner*     tasks       MEMBER taskManager CONSTANT)
-  Q_PROPERTY(QuestManager*   quests      MEMBER quests CONSTANT)
-  Q_PROPERTY(SoundManager*   sounds      READ getSoundManager CONSTANT)
+  Q_PROPERTY(GameLog*         messageLog  MEMBER messageLog CONSTANT)
+  Q_PROPERTY(QJSValue         script      READ getScriptObject CONSTANT)
+  Q_PROPERTY(LevelTask*       level       MEMBER currentLevel NOTIFY levelChanged)
+  Q_PROPERTY(WorldMap*        worldmap    MEMBER worldmap CONSTANT)
+  Q_PROPERTY(Character*       player      MEMBER player CONSTANT)
+  Q_PROPERTY(CharacterParty*  playerParty MEMBER playerParty CONSTANT)
+  Q_PROPERTY(DataEngine*      dataEngine  MEMBER dataEngine CONSTANT)
+  Q_PROPERTY(WorldDiplomacy*  diplomacy   READ getDiplomacy CONSTANT)
+  Q_PROPERTY(TimeManager*     timeManager MEMBER timeManager CONSTANT)
+  Q_PROPERTY(TaskRunner*      tasks       MEMBER taskManager CONSTANT)
+  Q_PROPERTY(QuestManager*    quests      MEMBER quests CONSTANT)
+  Q_PROPERTY(TutorialManager* tutorials MEMBER tutorials CONSTANT)
+  Q_PROPERTY(SoundManager*    sounds      READ getSoundManager CONSTANT)
   Q_PROPERTY(RandomEncounterController* randomEncounters MEMBER randomEncounters CONSTANT)
   Q_PROPERTY(UniqueCharacterStorage*    uniqueCharacterStorage MEMBER uniqueCharacterStorage CONSTANT)
   Q_PROPERTY(QString loadingScreenBackground MEMBER loadingScreenBackground NOTIFY loadingScreenBackgroundChanged)
@@ -74,6 +76,7 @@ public:
   WorldDiplomacy* getDiplomacy() const { return diplomacy; }
   Q_INVOKABLE QuestManager* getQuestManager() const { return quests; }
   WorldMap* getWorldmap() const { return worldmap; }
+  TutorialManager* getTutorials() const { return tutorials; }
   LevelTask* getLevel() const { return currentLevel; }
   TaskRunner* getTaskManager() const { return taskManager; }
   SoundManager* getSoundManager() const { return SoundManager::get(); }
@@ -150,6 +153,7 @@ private:
   TimeManager* timeManager;
   WorldDiplomacy* diplomacy;
   QuestManager* quests;
+  TutorialManager* tutorials;
   WorldMap* worldmap;
   RandomEncounterController* randomEncounters;
   UniqueCharacterStorage* uniqueCharacterStorage;

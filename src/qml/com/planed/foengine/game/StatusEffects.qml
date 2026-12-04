@@ -5,10 +5,11 @@ import "./StatusChips" as StatusChips
 Flow {
   id: root
   property QtObject levelController
+  property QtObject tutorials
   signal openCharacterSheet()
+
   flow: Flow.TopToBottom
   spacing: 4
-  property alias levelHeat: heatChip.levelHeat
 
   StatusChips.Heat {
     id: heatChip
@@ -36,5 +37,13 @@ Flow {
       required property int index
       buff: root.levelController.player.getBuff(root.levelController.player.statistics.buffs[index])
     }
+  }
+
+  StatusChip {
+    visible: root.tutorials && root.tutorials.reduced
+    label: i18n.t("tutorial.chip")
+    accent: "#8cff8c"
+    clickable: true
+    onClicked: root.tutorials.restore()
   }
 }

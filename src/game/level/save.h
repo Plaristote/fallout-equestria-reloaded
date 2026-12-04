@@ -3,7 +3,6 @@
 
 # include "clock.h"
 
-class TutorialComponent;
 class TimeManager;
 
 class SaveComponent : public ClockComponent
@@ -18,7 +17,6 @@ public:
 
   void load(const QString& levelName, DataEngine*);
   void passElapsedTime(int lastUpdate);
-  void loadTutorial();
   void loadCombatState(const QJsonObject&);
   void saveCombatState(QJsonObject&) const;
   void save(DataEngine*, bool isActive);
@@ -31,12 +29,10 @@ public:
 signals:
   void canSaveChanged();
   void persistentChanged();
-  void tutorialChanged();
 
 protected:
   bool persistent = true;
   bool saveEnabled = false;
-  TutorialComponent* tutorial = nullptr;
 };
 
 #endif // SAVECOMPONENT_H

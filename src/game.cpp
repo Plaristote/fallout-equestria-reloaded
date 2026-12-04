@@ -36,6 +36,7 @@ Game::Game(QObject *parent) : StorableObject(parent), timePasser(this)
   randomEncounters = new RandomEncounterController(this);
   uniqueCharacterStorage = new UniqueCharacterStorage(this);
   quests = new QuestManager(this);
+  tutorials = new TutorialManager(this);
   taskManager = new TaskRunner(this);
   dices = new BalancedDiceRoller(this);
   messageLog = new GameLog(this);
@@ -159,6 +160,7 @@ void Game::loadFromDataEngine(std::function<void()> callback)
   uniqueCharacterStorage->load(dataEngine->getUniqueCharacterStorage());
   worldmap->load(dataEngine->getWorldmap());
   quests->load(dataEngine->getQuests());
+  tutorials->load(variables["tutorials"].toObject());
   player = playerParty->getCharacters().first();
   initializeEvents();
   if (!currentLevelName.isEmpty())
@@ -331,7 +333,10 @@ void Game::switchToLevel(const QString& name, const QString& targetZone, QJSValu
     exitLevel(true);
   }
   else
+  {
+    tutorials->onLevelLeft(); // leaving the world map
     function();
+  }
 }
 
 void Game::switchToCity(const QString& name, const QString& levelName, const QString& targetZone, QJSValue callback)
@@ -386,6 +391,7 @@ void Game::exitLevel(bool silent)
 
     emit requestLoadingScreen();
     exitingLevel = true;
+    tutorials->onLevelLeft();
     timer->setInterval(500);
     timer->start();
     if (!silent)
@@ -473,6 +479,8 @@ void Game::save()
   dataEngine->setPlayerParty(partyData);
   dataEngine->setUniqueCharacterStorage(uniqueCharactersData);
   variables["logStatistics"] = messageLog->saveStatistics();
+  if (!isGameEditor)
+    variables["tutorials"] = tutorials->save();
   dataEngine->setVariables(variables);
 }
 

@@ -13,7 +13,6 @@
 # include "dynamicobject.h"
 
 # include "level/save.h"
-# include "level/tutorialcomponent.h"
 # include "level/metrics.h"
 # include "level/fadeduration.h"
 
@@ -29,7 +28,6 @@ class LevelTask : public SaveComponent
 
   Q_PROPERTY(bool paused  MEMBER paused NOTIFY pausedChanged)
   Q_PROPERTY(short playerDetectedCount MEMBER playerDetectedCount NOTIFY playerDetectedCountChanged)
-  Q_PROPERTY(TutorialComponent* tutorial MEMBER tutorial NOTIFY tutorialChanged)
   Q_PROPERTY(int fadeDurationMs READ fadeDurationMs CONSTANT)
 public:  
   static bool withPlayerCropCircle;

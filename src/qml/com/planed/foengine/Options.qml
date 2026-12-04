@@ -138,6 +138,24 @@ Pane {
         onCheckedChanged: gameManager.withPlayerCropCircle = checked
       }
 
+      TerminalLabel { text: i18n.t("options.tutorials") }
+      RowLayout {
+        spacing: 10
+        TerminalCheckBox {
+          id: tutorialsInput
+          Layout.preferredWidth: size
+          Layout.preferredHeight: size
+          checked: gameManager.tutorialsEnabled
+          onCheckedChanged: gameManager.tutorialsEnabled = checked
+        }
+        TerminalButton {
+          text: i18n.t("options.resetTutorials")
+          visible: !!gameManager.currentGame
+          enabled: tutorialsInput.checked
+          onClicked: gameManager.currentGame.tutorials.reset()
+        }
+      }
+
       TerminalLabel { text: i18n.t("options.combatSpeed") }
       Slider {
         id: combatSpeedInput

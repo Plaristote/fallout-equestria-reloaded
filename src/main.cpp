@@ -110,7 +110,7 @@ int main(int argc, char *argv[])
   qmlRegisterType<Inventory>("Game", 1,0, "Inventory");
   qmlRegisterType<TextBubble>("Game", 1,0, "TextBubble");
   qmlRegisterType<Buff>("Game", 1,0, "Buff");
-  qmlRegisterType<TutorialComponent>("Game", 1,0, "TutorialComponent");
+  qmlRegisterType<TutorialManager>("Game", 1,0, "TutorialManager");
   qmlRegisterType<ActionQueue>("Game", 1,0, "ActionQueue");
   qmlRegisterType<InteractionTargetList>("Game", 1,0, "InteractionTargetList");
   qmlRegisterType<LevelGrid>("Game", 1,0, "LevelGrid");

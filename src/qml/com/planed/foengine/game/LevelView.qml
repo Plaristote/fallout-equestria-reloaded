@@ -114,6 +114,7 @@ LevelDisplay {
   StatusEffects {
     id: statusEffects
     levelController: root.levelController
+    tutorials: root.gameController ? root.gameController.tutorials : null
     anchors {
       left: debugMetrics.visible ? debugMetrics.right : parent.left
       top: parent.top
@@ -121,16 +122,6 @@ LevelDisplay {
     }
     height: Math.max(0, root.height - levelHud.height - 30)
     onOpenCharacterSheet: actions.openCharacterSheet.trigger()
-  }
-
-  Loader {
-    anchors {
-      top: statusEffects.bottom; topMargin: 50
-      bottom: levelHud.top; left: parent.left
-    }
-    visible: root.levelController.tutorial
-    sourceComponent: visible ? tutorialPane : null
-    width:  350
   }
 
   LevelTextBubbles {
@@ -201,6 +192,20 @@ LevelDisplay {
     anchors.fill: parent
     state: "hidden"
     inventoryHeight: height - levelHud.height - 100
+    reservedWidth: tutorialPane.visible ? tutorialPane.x + tutorialPane.width : 0
+  }
+
+  Hud.TutorialPane {
+    id: tutorialPane
+    anchors {
+      left: statusEffects.left
+      top: parent.top
+      topMargin: statusEffects.spacing
+      bottom: levelHud.top
+    }
+    width: 350
+    visible: controller && controller.visible
+    controller: statusEffects.tutorials
   }
 
   LevelHud {
@@ -327,14 +332,6 @@ LevelDisplay {
     id: mainMenu
     anchors.fill: parent
     state: "hidden"
-  }
-
-  Component {
-    id: tutorialPane
-    Hud.TutorialPane {
-      anchors.fill: parent
-      controller: root.levelController.tutorial
-    }
   }
 
   Loader {

@@ -82,6 +82,8 @@ void CombatComponent::joinCombat(Character* character)
     if (isInCombat(character))
     {
       emit character->joinedCombat();
+      if (character == getPlayer())
+        Game::get()->getTutorials()->trigger("combat");
       emit combattantsChanged();
     }
   }

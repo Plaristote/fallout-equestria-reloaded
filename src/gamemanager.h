@@ -13,6 +13,7 @@ class GameManager : public QObject
   Q_PROPERTY(double combatSpeedOption READ getCombatSpeedOption WRITE setCombatSpeedOption NOTIFY combatSpeedOptionChanged)
   Q_PROPERTY(bool withPlayerCropCircle READ getWithPlayerCropCircle WRITE setWithPlayerCropCircle NOTIFY withPlayerCropCircleChanged)
   Q_PROPERTY(bool withCameraTracking READ getWithCameraTracking WRITE setWithCameraTracking NOTIFY withCameraTrackingChanged)
+  Q_PROPERTY(bool tutorialsEnabled READ getTutorialsEnabled WRITE setTutorialsEnabled NOTIFY tutorialsEnabledChanged)
 public:
   explicit GameManager(QObject *parent = nullptr);
 
@@ -38,6 +39,7 @@ signals:
   void combatSpeedOptionChanged();
   void withPlayerCropCircleChanged();
   void withCameraTrackingChanged();
+  void tutorialsEnabledChanged();
 
 private:
   int getMovementOption() const;
@@ -48,6 +50,8 @@ private:
   void setWithPlayerCropCircle(bool);
   bool getWithCameraTracking() const;
   void setWithCameraTracking(bool);
+  bool getTutorialsEnabled() const { return TutorialManager::isEnabled(); }
+  void setTutorialsEnabled(bool);
   void tryToQuickSave(bool autoSave);
 
   Game* currentGame;

@@ -8,6 +8,9 @@ UiStyle.UnderlayView {
   sourceComponent: inventoryView
   itemCentered: false
   property real inventoryHeight: inventoryView.height
+  property real reservedWidth: 0
+
+  onActivatedChanged: if (activated) gameManager.currentGame.tutorials.trigger("inventory")
 
   Loader {
     id: dropArea
@@ -49,9 +52,9 @@ UiStyle.UnderlayView {
         top: parent.top
         topMargin: 50
         left: parent.left
-        leftMargin: root.width / 8
+        leftMargin: Math.max(root.width / 8, root.reservedWidth + 10)
       }
-      width: root.width * 3/4
+      width: Math.min(root.width * 3/4, root.width - anchors.leftMargin - 10)
       height: root.height - 200
       onClosed: root.toggle()
       onHeightChanged: root.inventoryHeight = height;
