@@ -174,6 +174,7 @@ public:
   Q_INVOKABLE QStringList getAvailablePerks();
   Q_INVOKABLE void toggleTrait(const QString& name, bool);
   Q_INVOKABLE void togglePerk(const QString& name, bool);
+  Q_INVOKABLE void pickPerk(const QString& name);
   Q_INVOKABLE void setFaceColor(int r, int g, int b, int a) { faceColor = QColor(r, g, b, a); emit faceColorChanged(); }
   Q_INVOKABLE void setEyeColor(int r, int g, int b, int a)  { eyeColor  = QColor(r, g, b, a); emit eyeColorChanged(); }
   Q_INVOKABLE void setHairColor(int r, int g, int b, int a) { hairColor = QColor(r, g, b, a); emit hairColorChanged(); }
