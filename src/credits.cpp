@@ -73,6 +73,9 @@ void CreditPerson::initialize(const QJsonObject& data)
 
   name   = data["name"].toString();
   url    = data["url"].toString();
+  details    = data["details"].toString();
+  license    = data["license"].toString();
+  licenseUrl = data["licenseUrl"].toString();
   if (data["avatar"].isUndefined())
     avatar = getCreditResourcePath("assets/credits/no-avatar.png");
   else

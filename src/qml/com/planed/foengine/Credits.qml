@@ -103,12 +103,38 @@ Rectangle {
           Layout.alignment: Qt.AlignLeft
         }
 
-        TerminalToolButton {
-          iconName: "open"
-          text: "Homepage"
-          visible: person.url.length > 0
-          onClicked: Qt.openUrlExternally(person.url)
-          Layout.alignment: Qt.AlignLeft
+        Label {
+          text: person.details
+          visible: text.length > 0
+          wrapMode: Text.WordWrap
+          font.family:    application.titleFont.name
+          font.pointSize: application.titleFont.tinySize
+          color:          "lightgray"
+          Layout.preferredWidth: Math.min(500, root.width - 200)
+        }
+
+        Label {
+          text: `${i18n.t("License")}: ${person.license}`
+          visible: person.license.length > 0
+          font.family:    application.titleFont.name
+          font.pointSize: application.titleFont.tinySize
+          color:          "orange"
+        }
+
+        RowLayout {
+          TerminalToolButton {
+            iconName: "open"
+            text: i18n.t("Homepage")
+            visible: person.url.length > 0
+            onClicked: Qt.openUrlExternally(person.url)
+          }
+
+          TerminalToolButton {
+            iconName: "open"
+            text: i18n.t("License")
+            visible: person.licenseUrl.length > 0
+            onClicked: Qt.openUrlExternally(person.licenseUrl)
+          }
         }
 
         Item {
