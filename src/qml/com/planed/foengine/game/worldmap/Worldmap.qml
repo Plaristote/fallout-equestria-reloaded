@@ -40,6 +40,18 @@ Item {
     }
   }
 
+  Connections {
+    target: gameManager.currentGame
+
+    function onRequireScreenshot(path) {
+      mainMenu.visible = false;
+      root.grabToImage(result => {
+        mainMenu.visible = mainMenu.activated;
+        result.saveToFile(path);
+      });
+    }
+  }
+
   ConfirmDialog {
     id: encounterConfirmDialog
     anchors.centerIn: parent
