@@ -248,9 +248,7 @@ bool LevelGrid::moveObject(DynamicObject* object, int x, int y)
 
 void LevelGrid::updateObjectVisibility(DynamicObject* object)
 {
-  TileLayer* roof = reinterpret_cast<GridComponent*>(parent())->getRoofFor(object);
-
-  object->setVisible(!roof || !roof->isVisible());
+  object->setVisible(!reinterpret_cast<GridComponent*>(parent())->isHiddenByRoof(object));
 }
 
 static const QVector<TileZone*> emptyZoneList;

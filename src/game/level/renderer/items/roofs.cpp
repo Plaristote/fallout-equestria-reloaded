@@ -51,16 +51,12 @@ QString RoofsRenderer::prerenderPathFor(TileLayer* roof) const
 QPointF RoofsRenderer::worldPositionFor(TileLayer* roof) const
 {
   const bool isFloor = roof->getName().startsWith(QStringLiteral("floor_"));
-  const QRect renderRect = roof->getRenderedRect();
+  QPointF    position = roof->getRenderedRect().topLeft();
 
+  // Upper floors are positioned relative to the ground floor: bring them back relative to the current one
   if (isFloor)
-  {
-    return QPointF(
-      renderRect.x() - renderRect.width() / 2.0,
-      -m_wallHeight + m_wallHeight * m_currentFloor
-    );
-  }
-  return QPointF(renderRect.x(), 0);
+    position.ry() += m_wallHeight * m_currentFloor;
+  return position;
 }
 
 void RoofsRenderer::render(std::vector<RenderItem>& out, TileLayer* roof)

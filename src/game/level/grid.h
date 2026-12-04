@@ -8,6 +8,7 @@
 
 class TileLayer;
 class CharacterParty;
+class Doorway;
 
 class GridComponent : public DebugComponent
 {
@@ -48,6 +49,7 @@ public:
   Q_INVOKABLE bool        insertPartyIntoZone(CharacterParty*, const QString& zoneName = "");
   Q_INVOKABLE QPoint      getAdjustedOffsetFor(const DynamicObject*) const;
   Q_INVOKABLE TileLayer*  getRoofFor(const DynamicObject*) const;
+  bool                    isHiddenByRoof(const DynamicObject*) const;
   Q_INVOKABLE QJSValue    getDynamicObjectsAt(int x, int y, unsigned int floor = NULL_FLOOR) const;
   QVector<DynamicObject*> getDynamicObjectsAt(Point position) const;
   Q_INVOKABLE QPoint      getRenderPositionForTile(int x, int y, unsigned char z = NULL_FLOOR);
@@ -78,6 +80,7 @@ protected slots:
   void         onPathBlockedChanged(DynamicObject*);
 
 protected:
+  void connectRoofs();
   void collectEdgeDoors(unsigned char floor, QVector<Doorway*>&) const;
   void addCharacterObserver(Character*, QMetaObject::Connection);
   void setGridObjectPosition(DynamicObject*, int x, int y, unsigned char floor);

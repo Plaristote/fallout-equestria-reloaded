@@ -24,8 +24,6 @@ void GridComponent::load(const QJsonObject& data)
 
   if (tilemap->load(data["name"].toString()))
   {
-    for (TileLayer* layer : tilemap->getRoofs())
-      connect(layer, &TileLayer::visibleChanged, [this, layer]() { onRoofVisibilityChanged(layer); });
     grid->initializeGrid(tilemap);
     floors.push_back(grid);
     for (FloorLayer* layer : tilemap->getFloors())
@@ -37,6 +35,7 @@ void GridComponent::load(const QJsonObject& data)
         throw std::runtime_error("Missing ground layer in tilemap");
       floors.push_back(floorGrid);
     }
+    connectRoofs();
     setCurrentFloor(data["currentFloor"].toInt(0));
     if (currentFloor == 0)
       emit floorChanged();
@@ -64,6 +63,23 @@ void GridComponent::setCurrentFloor(unsigned int value)
   }
 }
 
+void GridComponent::connectRoofs()
+{
+  QSet<TileLayer*> connected;
+
+  for (LevelGrid* floorGrid : std::as_const(floors))
+  {
+    for (TileLayer* layer : floorGrid->getTilemap()->getRoofs())
+    {
+      if (!connected.contains(layer))
+      {
+        connect(layer, &TileLayer::visibleChanged, this, [this, layer]() { onRoofVisibilityChanged(layer); });
+        connected.insert(layer);
+      }
+    }
+  }
+}
+
 void GridComponent::onRoofVisibilityChanged(TileLayer* layer)
 {
   TileMask* mask = getTileMap()->getMaskLayerFor(layer);
@@ -72,8 +88,8 @@ void GridComponent::onRoofVisibilityChanged(TileLayer* layer)
   {
     QPoint position = object->getPosition();
 
-    if (mask->isInside(position.x(), position.y()))
-      object->setVisible(!layer->isVisible());
+    if (object->getCurrentFloor() == currentFloor && mask->isInside(position.x(), position.y()))
+      object->setVisible(!isHiddenByRoof(object));
   }
 }
 
@@ -339,6 +355,24 @@ TileLayer* GridComponent::getRoofFor(const DynamicObject* object) const
     }
   }
   return nullptr;
+}
+
+bool GridComponent::isHiddenByRoof(const DynamicObject* object) const
+{
+  QPoint position = object->getPosition();
+  LevelGrid* grid = getFloorGrid(object->getCurrentFloor());
+
+  if (grid)
+  {
+    TileMap* tilemap = grid->getTilemap();
+
+    for (TileLayer* layer : tilemap->getRoofs())
+    {
+      if (layer->isVisible() && tilemap->getMaskLayerFor(layer)->isInside(position.x(), position.y()))
+        return true;
+    }
+  }
+  return false;
 }
 
 QJSValue GridComponent::getDynamicObjectsAt(int x, int y, unsigned int floor_) const

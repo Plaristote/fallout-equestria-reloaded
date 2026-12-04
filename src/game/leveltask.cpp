@@ -1,3 +1,4 @@
+#include <limits>
 #include "leveltask.h"
 #include "game.h"
 #include <QJsonArray>
@@ -140,14 +141,24 @@ void LevelTask::onPauseChanged()
 void LevelTask::updateRoofVisibility()
 {
   TileMap* tilemap = getTileMap();
+  int      lowestHiddenElevation = std::numeric_limits<int>::max();
 
   for (TileLayer* roof : tilemap->getRoofs())
   {
     auto      point    = getPlayer()->getPoint();
     TileMask* mask     = tilemap->getMaskLayerFor(roof);
-    bool      isInside = mask->isInside(point.x, point.y, point.z);
+    bool      isHidden = mask->isInside(point.x, point.y, point.z);
+    auto*     floor    = qobject_cast<FloorLayer*>(roof);
 
-    roof->setVisible(!isInside);
+    // Floors are listed from bottom to top: nothing remains floating above a hidden floor
+    if (floor)
+    {
+      if (isHidden)
+        lowestHiddenElevation = std::min(lowestHiddenElevation, floor->getElevation());
+      else
+        isHidden = floor->getElevation() > lowestHiddenElevation;
+    }
+    roof->setVisible(!isHidden);
   }
 }
 
