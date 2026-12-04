@@ -251,15 +251,20 @@ void TileMap::loadFloorFolder(const QJsonObject& layerData)
   for (const QJsonValue& value : layersData)
   {
     FloorLayer* floor = new FloorLayer(this);
-    TileMap*    previousFloor = this;
 
     floor->load(value.toObject(), this, ++floorCount);
-    if (!floor->isUnderground())
-    {
-      previousFloor->roofs.push_back(floor);
-      previousFloor = floor->getTileMap();
-    }
     floors.push_back(floor);
+  }
+  for (int i = 0 ; i < floors.size() ; ++i)
+  {
+    if (floors[i]->isUnderground())
+      continue ;
+    roofs.push_back(floors[i]);
+    for (int j = i + 1 ; j < floors.size() ; ++j)
+    {
+      if (!floors[j]->isUnderground() && floors[j]->getElevation() > floors[i]->getElevation())
+        floors[i]->getTileMap()->roofs.push_back(floors[j]);
+    }
   }
 }
 
@@ -367,11 +372,10 @@ TileMask* TileMap::getMaskLayerFor(TileLayer* layer) const
 
 void TileMap::renderToFile(const QString &filename)
 {
-  QRect    renderedRect(0, 0, mapSize.width() * tileSize.width(), mapSize.height() * tileSize.height());
-  QSize    imageSize = renderedRect.size();
-  QImage   image(imageSize, QImage::Format_ARGB32);
+  const QRect contentRect = getContentRect();
+  QImage      image(contentRect.size(), QImage::Format_ARGB32);
 
   image.fill(Qt::transparent);
-  renderToImage(image);
+  renderToImage(image, contentRect.topLeft());
   image.save(filename, "png", 9);
 }

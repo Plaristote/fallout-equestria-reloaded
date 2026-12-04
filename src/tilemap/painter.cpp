@@ -1,32 +1,21 @@
 #include "tilemap.h"
 #include <QPainter>
 
-struct TileRenderFunctor
+static QRect wallRect(const TileMap& tilemap, const Tile* tile, int x, int y)
 {
-  QPainter& painter;
-  Tile*     tile;
-  QPoint    position, renderOffset;
-  QSize     tileSize;
+  const QPoint raise(0, tile->getRect().height() - tilemap.getTileSize().height());
 
-  void operator()()
-  {
-    QRect  renderRect = tile->getRenderRect();
-    QPoint relativePos(position - QPoint(0, tile->getRect().height() - tileSize.height()));
-    QRect  relativeRect(relativePos - renderOffset, renderRect.size());
+  return QRect(tilemap.getPointFor(x, y) - raise, tile->getRect().size());
+}
 
-    painter.drawImage(relativeRect, tile->getTexture(), tile->getRect());
-  }
-};
-
-static void renderTilemapWalls(TileMap& tilemap, QImage& image, QPoint renderOffset)
+template<typename Callback>
+static void eachWallTile(TileMap& tilemap, Callback callback)
 {
-  QPainter painter;
-  QSize mapSize = tilemap.getSize();
+  const QSize mapSize = tilemap.getSize();
   TileLayer* vwalls = tilemap.getLayer("walls-v");
   TileLayer* hwalls = tilemap.getLayer("walls-h");
   TileLayer* blocks = tilemap.getLayer("blocks");
 
-  painter.begin(&image);
   for (int x = 0 ; x < mapSize.width() ; ++x)
   {
     for (int y = 0 ; y < mapSize.height() ; ++y)
@@ -34,26 +23,69 @@ static void renderTilemapWalls(TileMap& tilemap, QImage& image, QPoint renderOff
       Tile* block = blocks ? blocks->getTile(x, y) : nullptr;
       Tile* vwall = vwalls ? vwalls->getTile(x, y) : nullptr;
       Tile* hwall = hwalls ? hwalls->getTile(x, y) : nullptr;
-      QPoint position(tilemap.getPointFor(x, y));
 
       for (Tile* tile : QVector<Tile*>{block, vwall, hwall})
       {
         if (tile)
-          TileRenderFunctor{painter, tile, position, renderOffset, tilemap.getTileSize()}();
+          callback(tile, wallRect(tilemap, tile, x, y));
       }
     }
   }
+}
+
+static void renderTilemapWalls(TileMap& tilemap, QImage& image, QPoint origin)
+{
+  QPainter painter;
+
+  painter.begin(&image);
+  eachWallTile(tilemap, [&painter, origin](Tile* tile, QRect rect)
+  {
+    painter.drawImage(rect.translated(-origin), tile->getTexture(), tile->getRect());
+  });
   painter.end();
 }
 
-void TileMap::renderToImage(QImage& image, QPoint offset)
+static QList<TileLayer*> ownRoofs(const QList<TileLayer*>& roofs)
 {
-  QPoint renderOffset = QPoint(-image.width() / 2, 0) - offset;
+  QList<TileLayer*> result;
+
+  for (TileLayer* roof : roofs)
+  {
+    if (!qobject_cast<FloorLayer*>(roof))
+      result << roof;
+  }
+  return result;
+}
+
+QRect TileMap::getContentRect()
+{
+  QRect result;
+  QList<TileLayer*> tileLayers = ownRoofs(roofs);
+
+  if (TileLayer* ground = getLayer("ground"))
+    tileLayers << ground;
+  for (TileLayer* layer : std::as_const(tileLayers))
+  {
+    for (int x = 0 ; x < layer->getSize().width() ; ++x)
+    {
+      for (int y = 0 ; y < layer->getSize().height() ; ++y)
+      {
+        if (Tile* tile = layer->getTile(x, y))
+          result |= tile->getRenderRect();
+      }
+    }
+  }
+  eachWallTile(*this, [&result](Tile*, QRect rect) { result |= rect; });
+  return result;
+}
+
+void TileMap::renderToImage(QImage& image, QPoint origin)
+{
   TileLayer* ground = getLayer("ground");
 
   if (ground)
-    ground->renderToImage(image, renderOffset);
-  renderTilemapWalls(*this, image, renderOffset);
-  for (TileLayer* roof : std::as_const(roofs))
-    roof->renderToImage(image, renderOffset);
+    ground->renderToImage(image, origin);
+  renderTilemapWalls(*this, image, origin);
+  for (TileLayer* roof : ownRoofs(roofs))
+    roof->renderToImage(image, origin);
 }

@@ -33,7 +33,8 @@ public:
 
   bool load(const QString& name);
   void renderToFile(const QString& filename);
-  void renderToImage(QImage& image, QPoint offset = {0,0});
+  QRect getContentRect();
+  void renderToImage(QImage& image, QPoint topLeftTile);
 
   const QString& getTiledVersion() const { return tiledVersion; }
   unsigned char getFloor() const { return floor; }

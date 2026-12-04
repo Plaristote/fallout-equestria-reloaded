@@ -15,10 +15,13 @@ public:
 
   TileMap* getTileMap() const { return tilemap; }
   bool isUnderground() const { return underground; }
+  int getElevation() const { return -offset.y(); }
 
-  void renderToImage(QImage& image, QPoint) override;
+  void renderToImage(QImage& image, QPoint origin) override;
 
 private:
+  QPoint getWorldShift() const;
+
   bool          underground;
   unsigned char floor;
   TileMap*      tilemap;

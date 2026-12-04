@@ -280,7 +280,7 @@ void TileLayer::renderToFile(const QString& fileName)
   QImage   image(imageSize, QImage::Format_ARGB32);
 
   image.fill(Qt::transparent);
-  renderToImage(image, QPoint(renderedRect.x(), 0));
+  renderToImage(image, renderedRect.topLeft());
   image.save(fileName);
   prerendered = true;
 }

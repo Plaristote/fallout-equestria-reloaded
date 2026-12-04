@@ -28,7 +28,7 @@ void FloorLayer::load(const QJsonObject& object, const TileMap* parent, unsigned
   allLayers.append(tilemap->getRoofs().toVector());
   initialize(tilemap->mapSize);
   dirtyRenderRect = dirtyRenderSize = false;
-  renderRect = QRect(0, 0, size.width() * tilemap->getTileSize().width(), size.height() * tilemap->getTileSize().height());
+  renderRect = tilemap->getContentRect().translated(getWorldShift());
   renderSize = renderRect.size();
   for (QJsonValue property : object["properties"].toArray())
   {
@@ -54,9 +54,16 @@ void FloorLayer::load(const QJsonObject& object, const TileMap* parent, unsigned
   }
 }
 
-void FloorLayer::renderToImage(QImage& image, QPoint)
+QPoint FloorLayer::getWorldShift() const
 {
-  QPoint floorsOffset(getTileMap()->getTileSize().width() / 2 + 2, getTileMap()->getTileSize().height() * 2 + 2);
+  const QSize  tileSize = tilemap->getTileSize();
+  const QPoint floorsOffset(tileSize.width() / 2 + 2, tileSize.height() * 2 + 2);
+  const int    wallHeight = tileSize.height() * 2;
 
-  tilemap->renderToImage(image,  this->offset + floorsOffset);
+  return offset + floorsOffset - QPoint(0, wallHeight);
+}
+
+void FloorLayer::renderToImage(QImage& image, QPoint origin)
+{
+  tilemap->renderToImage(image, origin - getWorldShift());
 }
