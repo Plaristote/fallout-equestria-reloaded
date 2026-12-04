@@ -144,11 +144,14 @@ bool CombatComponent::tryToEndCombat()
 
 void CombatComponent::sortCombattants()
 {
+  const QList<Character*> previousOrder = combattants;
+
   std::sort(combattants.begin(), combattants.end(), [](Character* a, Character* b) -> bool
   {
     return a->getStatistics()->get_sequence() > b->getStatistics()->get_sequence();
   });
-  emit combattantsChanged();
+  if (combattants != previousOrder)
+    emit combattantsChanged();
 }
 
 void CombatComponent::removeDeadCombattants()
