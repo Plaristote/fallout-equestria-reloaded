@@ -12,11 +12,18 @@ Item {
   readonly property real contentWidth: Math.max(0, repeater.count * (squareSize + spacing) - spacing)
   readonly property bool overflowing: contentWidth > maximumWidth
   property Item hoveredSquare: null
+  property alias revision: model.revision
+  property alias model: model
 
   width: Math.min(contentWidth, maximumWidth)
   height: squareSize
 
   onWidthChanged: Qt.callLater(showActiveCombattant)
+
+  CombatModel {
+    id: model
+    levelController: root.levelController
+  }
 
   function scrollTo(position) {
     const target = Math.max(0, Math.min(position, contentWidth - view.width));
@@ -40,8 +47,8 @@ Item {
 
   Connections {
     target: root.levelController
-    function onCurrentCombattantChanged() { Qt.callLater(root.showActiveCombattant); }
-    function onCombattantsChanged()       { Qt.callLater(root.showActiveCombattant); }
+    function onCurrentCombattantChanged() { model.revision++; Qt.callLater(root.showActiveCombattant); }
+    function onCombattantsChanged()       { model.sync(); Qt.callLater(root.showActiveCombattant); }
   }
 
   Flickable {
@@ -69,14 +76,14 @@ Item {
 
       Repeater {
         id: repeater
-        model: root.levelController.combattants
+        model: root.model
         delegate: Rectangle {
           id: square
-          property QtObject character: root.levelController.combattants[index]
+          property QtObject character: model.entry
           property bool isSelf:  character === root.levelController.player
-          property bool isAlly:  character.isAlly(root.levelController.player)
-          property bool isEnemy: character.isEnemy(root.levelController.player)
-          property bool isActive: root.levelController.turn === index
+          property bool isAlly:  (root.revision, character ? character.isAlly(root.levelController.player) : false)
+          property bool isEnemy: (root.revision, character ? character.isEnemy(root.levelController.player) : false)
+          property bool isActive: (root.revision, root.levelController.turn === index)
           readonly property string spriteName: character ? character.spriteName : ""
 
           height: root.squareSize
@@ -108,7 +115,7 @@ Item {
 
           CustomLabel {
             anchors.centerIn: parent
-            visible: character.unconscious
+            visible: character ? character.unconscious : false
             text: "KO"
             style: Text.Outline
             styleColor: "black"
@@ -130,7 +137,6 @@ Item {
     }
   }
 
-  // Mouse wheel scrolling
   MouseArea {
     anchors.fill: parent
     acceptedButtons: Qt.NoButton
@@ -141,24 +147,6 @@ Item {
         root.scrollBy(delta > 0 ? -1 : 1);
       else
         wheel.accepted = false;
-    }
-  }
-
-  component ScrollArrow: CustomLabel {
-    id: arrow
-    property bool active: true
-    signal clicked()
-
-    opacity: active ? 1 : 0.3
-    font.pixelSize: 24
-    horizontalAlignment: Text.AlignHCenter
-    verticalAlignment: Text.AlignVCenter
-    style: Text.Outline
-    styleColor: "black"
-
-    MouseArea {
-      anchors.fill: parent
-      onClicked: arrow.clicked()
     }
   }
 
