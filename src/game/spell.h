@@ -8,6 +8,7 @@ class Spell
 {
 public:
   static Spell& requireSpell(const QString& name);
+  static void   clearCache() { spells.clear(); }
 
   InteractionComponent::TargetMode getTargetMode() const { return targetMode; }
   int      getActionPointCost(Character* user);

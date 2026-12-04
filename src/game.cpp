@@ -1,5 +1,6 @@
 #include "globals.h"
 #include "game.h"
+#include "game/spell.h"
 #include "musicmanager.h"
 #include "game/mousecursor.h"
 #include "i18n.h"
@@ -27,6 +28,7 @@ Game::Game(QObject *parent) : StorableObject(parent), timePasser(this)
   if (instance != nullptr)
     throw std::runtime_error("can't have two Game instances at once");
   instance = this;
+  Spell::clearCache();
   dataEngine = new DataEngine(this);
   timeManager = new TimeManager(this);
   diplomacy = new WorldDiplomacy(*dataEngine);
