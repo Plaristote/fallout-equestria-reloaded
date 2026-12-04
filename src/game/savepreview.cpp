@@ -4,6 +4,7 @@
 #include <QJsonDocument>
 #include <QFile>
 #include <QDir>
+#include <QUrl>
 #include <QDebug>
 #include "gamemanager.h"
 
@@ -47,5 +48,5 @@ void SavePreview::loadFromJson(const QByteArray& json)
 
 QString SavePreview::screenshotPath() const
 {
-  return "file:/" + GameManager::getSaveDirectoryPath() + '/' + name + ".png";
+  return QUrl::fromLocalFile(GameManager::getSaveDirectoryPath() + '/' + name + ".png").toString(QUrl::FullyEncoded);
 }
