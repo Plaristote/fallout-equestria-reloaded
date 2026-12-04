@@ -11,6 +11,7 @@ InventoryItem::InventoryItem(QObject* parent) : DynamicObject(parent), quantity(
 {
   blocksPath = false;
   connect(this, &InventoryItem::quantityChanged, this, &InventoryItem::weightChanged);
+  connect(this, &InventoryItem::ammoChanged,     this, &InventoryItem::weightChanged);
   connect(this, &InventoryItem::quantityChanged, this, &InventoryItem::valueChanged);
   connect(this, &InventoryItem::itemTypeChanged, this, &InventoryItem::updateScript);
   connect(this, &InventoryItem::itemTypeChanged, this, &InventoryItem::updateSprite);
@@ -88,9 +89,31 @@ double InventoryItem::getUnitWeight() const
   return 1;
 }
 
+double InventoryItem::getAmmoWeight() const
+{
+  if (ammo > 0 && script)
+  {
+    const QJSValue ammoType = script->property("ammoType");
+
+    if (ammoType.isString())
+    {
+      auto ammoData = InventoryItemLibrary::get()->getObject(ammoType.toString());
+
+      if (ammoData.isObject())
+        return ammoData["weight"].toDouble(1) * ammo;
+    }
+  }
+  return 0;
+}
+
 double InventoryItem::getWeight() const
 {
-  return Weight::round(getUnitWeight() * getQuantity());
+  return Weight::round(getUnitWeight() * getQuantity() + getAmmoWeight());
+}
+
+double InventoryItem::getWeightOf(int amount) const
+{
+  return amount >= getQuantity() ? getWeight() : Weight::round(getUnitWeight() * amount);
 }
 
 int InventoryItem::getValue() const
@@ -139,6 +162,8 @@ bool InventoryItem::isGroupable(InventoryItem* other)
   else if (other)
     result = result && getItemType() == other->getItemType();
   if (other && !hasSameStolenMark(other))
+    result = false;
+  if (ammo > 0 || (other && other->ammo > 0))
     result = false;
   return result;
 }
@@ -543,6 +568,8 @@ void InventoryItem::load(const QJsonObject& data)
   ammo = data["ammo"].toInt(0);
   maxAmmo = data["maxAmmo"].toInt(0);
   DynamicObject::load(data);
+  if (getSpriteName().isEmpty())
+    setSpriteName("items");
   emit itemTypeChanged();
   emit quantityChanged();
   emit objectNameChanged();

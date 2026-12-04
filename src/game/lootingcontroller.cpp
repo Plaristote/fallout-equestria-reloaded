@@ -84,7 +84,7 @@ bool LootingController::takeAll()
 
 bool LootingController::take(InventoryItem* item, int quantity)
 {
-  if (Weight::fits(getCharacterUsedCapacity() + item->getUnitWeight() * quantity, getCharacterCapacity()))
+  if (Weight::fits(getCharacterUsedCapacity() + item->getWeightOf(quantity), getCharacterCapacity()))
   {
     if (target->onTakeItem(character, item, quantity))
     {

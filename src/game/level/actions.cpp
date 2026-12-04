@@ -231,7 +231,7 @@ void ActionsComponent::pickUpItem(Character* character, InventoryItem* item)
       Game::get()->getSoundManager()->play("pick-up");
   }
   else if (character == getPlayer())
-    Game::get()->appendToConsole(I18n::get()->t("message.cannot-carry-more"));
+    Game::get()->appendToConsole(I18n::get()->t("messages.cannot-carry-more"));
 }
 
 int ActionsComponent::getUseSuccessRate(DynamicObject* target) const

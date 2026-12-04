@@ -25,13 +25,41 @@ void Inventory::addItem(InventoryItem* item)
   }
   item->setParent(this);
   items << item;
-  connect(item, &InventoryItem::weightChanged, this, &Inventory::totalWeightChanged);
-  connect(item, &InventoryItem::valueChanged, this, &Inventory::totalValueChanged);
+  watchItem(item);
   emit totalWeightChanged();
   emit totalValueChanged();
   emit itemPicked(item);
   if (user)
     item->scriptCall(initialized ? "onAddedToInventory" : "onInitializedInventory", QJSValueList() << user->asJSValue());
+}
+
+void Inventory::watchItem(InventoryItem* item)
+{
+  connect(item, &InventoryItem::weightChanged, this, &Inventory::totalWeightChanged, Qt::UniqueConnection);
+  connect(item, &InventoryItem::valueChanged, this, &Inventory::totalValueChanged, Qt::UniqueConnection);
+}
+
+void Inventory::unwatchItem(InventoryItem* item)
+{
+  disconnect(item, &InventoryItem::weightChanged, this, &Inventory::totalWeightChanged);
+  disconnect(item, &InventoryItem::valueChanged, this, &Inventory::totalValueChanged);
+}
+
+void Inventory::regroup(InventoryItem* item)
+{
+  if (item && items.contains(item))
+  {
+    for (auto* other : std::as_const(items))
+    {
+      if (other != item && other->getItemType() == item->getItemType() && other->isGroupable(item))
+      {
+        other->add(item->getQuantity());
+        removeItem(item);
+        item->deleteLater();
+        break ;
+      }
+    }
+  }
 }
 
 bool Inventory::hasStolenItems() const
@@ -49,8 +77,7 @@ void Inventory::removeItem(InventoryItem *item)
   if (isEquippedItem(item))
     unequipItem(item);
   items.removeAll(item);
-  disconnect(item, &InventoryItem::weightChanged, this, &Inventory::totalWeightChanged);
-  disconnect(item, &InventoryItem::valueChanged, this, &Inventory::totalValueChanged);
+  unwatchItem(item);
   emit totalWeightChanged();
   emit totalValueChanged();
   emit itemsChanged();
@@ -89,6 +116,8 @@ void Inventory::dropItem(InventoryItem *item, int quantity)
     if (!currentSlot.isEmpty())
     {
       itemSlots[currentSlot] = nullptr;
+      unwatchItem(item);
+      item->onEquippedBy(user, false);
       emit unequippedItem(currentSlot);
     }
     else if (amount >= quantity)
@@ -325,6 +354,7 @@ bool Inventory::equipItem(InventoryItem *item, const QString& slotName)
       itemSlots[slotName] = item;
       item->onEquippedBy(user, true);
     }
+    watchItem(item);
     emit equippedItemsChanged();
   }
   return getEquippedItem(slotName) == item;
@@ -349,6 +379,7 @@ void Inventory::unequipItem(const QString &slotName, bool dropped)
     {
       itemSlots[slotName] = nullptr;
       oldItem->onEquippedBy(user, false);
+      unwatchItem(oldItem);
       if (!dropped)
         addItem(oldItem);
       else
@@ -467,6 +498,7 @@ void Inventory::load(const QJsonObject& data)
         item->loadAsEquippedBy(user);
       else
         item->onEquippedBy(user, true);
+      watchItem(item);
     }
     slotTypes.insert(slotName, itemData["slotType"].toString());
     itemSlots.insert(slotName, item);

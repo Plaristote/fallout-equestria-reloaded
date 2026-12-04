@@ -50,7 +50,9 @@ public:
   int getInteractionDistance() const override { return 0; }
   QStringList getAvailableInteractions() override;
   double      getWeight() const;
+  double      getWeightOf(int quantity) const;
   double      getUnitWeight() const;
+  double      getAmmoWeight() const;
   int         getValue() const;
   int         getQuantity() const { return quantity; }
   QString     getCategory() const;

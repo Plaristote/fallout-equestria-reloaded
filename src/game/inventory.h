@@ -29,6 +29,7 @@ public:
   QStringList getCategoryList() const;
 
   Q_INVOKABLE void addItem(InventoryItem* item);
+  Q_INVOKABLE void regroup(InventoryItem* item); // merges an item back into a matching stack
   Q_INVOKABLE void removeItem(InventoryItem* item);
   Q_INVOKABLE void destroyItem(InventoryItem* item, int quantity = 1);
   Q_INVOKABLE void dropItem(InventoryItem* item, int quantity = 1);
@@ -71,6 +72,9 @@ signals:
   void unequippedItem(const QString&);
 
 private:
+  void watchItem(InventoryItem*);
+  void unwatchItem(InventoryItem*);
+
   QList<InventoryItem*>         items;
   QMap<QString, InventoryItem*> itemSlots;
   QStringList                   slotNames;
