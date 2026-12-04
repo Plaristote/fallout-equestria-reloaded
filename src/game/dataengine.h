@@ -67,6 +67,7 @@ public:
 
 signals:
   void diplomacyUpdated();
+  void reputationChanged(const QString& faction);
 
 private:
   QJsonObject dataFromFile(const QString&) const;

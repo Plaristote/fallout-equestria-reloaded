@@ -14,7 +14,11 @@ Item {
   visible: info !== null
   z: 90
 
-  onInfoChanged: ring.requestPaint()
+  onInfoChanged: {
+    ring.requestPaint();
+    if (info)
+      gameManager.currentGame.tutorials.trigger("noise");
+  }
   onOriginChanged: ring.requestPaint()
 
   // Tile coordinates (fractional too) to a position in this item. The projection is linear, so it is read

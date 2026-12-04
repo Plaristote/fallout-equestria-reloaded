@@ -121,6 +121,7 @@ void DataEngine::addReputation(const QString &faction, int reputation)
   factionData.insert("reputationValue", factionData["reputationValue"].toInt() + reputation);
   diplomacy.insert(faction, factionData);
   emit diplomacyUpdated();
+  emit reputationChanged(faction);
 }
 
 int DataEngine::getReputation(const QString& faction) const

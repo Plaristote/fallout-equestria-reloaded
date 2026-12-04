@@ -37,6 +37,7 @@ Game::Game(QObject *parent) : StorableObject(parent), timePasser(this)
   uniqueCharacterStorage = new UniqueCharacterStorage(this);
   quests = new QuestManager(this);
   tutorials = new TutorialManager(this);
+  connect(dataEngine, &DataEngine::reputationChanged, this, [this]() { tutorials->trigger("reputation"); });
   taskManager = new TaskRunner(this);
   dices = new BalancedDiceRoller(this);
   messageLog = new GameLog(this);

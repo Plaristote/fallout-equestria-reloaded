@@ -77,6 +77,7 @@ LevelDisplay {
   }
 
   NoisePreview {
+    id: noisePreview
     controller: noiseController
     origin: renderTarget.origin
     cursorX: levelCursor.mouseX
