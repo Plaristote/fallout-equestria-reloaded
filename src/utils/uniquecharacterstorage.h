@@ -40,12 +40,10 @@ private:
   bool swapCharacterToStorage(Character* character, QList<StorageSlot*>& storage);
 
   QList<StorageSlot*>& requireLevelStorage(const QString& levelName);
-
-signals:
+  void removeSlotsFor(const Character*);
 
 private:
   QMap<QString,QList<StorageSlot*>> levelToStorage;
-
 };
 
 // Contains character and relative information neccessary to spawn it

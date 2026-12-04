@@ -5,6 +5,11 @@
 
 static const QString detachedStorageName = "__no_level__";
 
+static bool isSameUniqueCharacter(const Character* a, const Character* b)
+{
+  return a == b || (a->getObjectName() == b->getObjectName() && a->getCharacterSheet() == b->getCharacterSheet());
+}
+
 UniqueCharacterStorage::UniqueCharacterStorage(QObject *parent)
   : QObject{parent}
 {
@@ -70,7 +75,23 @@ void UniqueCharacterStorage::appendCharacterToStorage(Character* character, QLis
   character->getFieldOfView()->reset();
 
   StorageSlot* slot = new StorageSlot(this,character,time);
+  removeSlotsFor(character);
   storage.append(slot);
+}
+
+void UniqueCharacterStorage::removeSlotsFor(const Character* character)
+{
+  for (auto it = levelToStorage.begin() ; it != levelToStorage.end() ; ++it)
+  {
+    it.value().removeIf([character](StorageSlot* slot)
+    {
+      const bool matches = isSameUniqueCharacter(slot->getCharacter(), character);
+
+      if (matches)
+        slot->deleteLater();
+      return matches;
+    });
+  }
 }
 
 QList<StorageSlot*>& UniqueCharacterStorage::requireLevelStorage(const QString& levelName)
@@ -164,7 +185,9 @@ bool UniqueCharacterStorage::swapCharacterToStorage(Character* character, QList<
       if (slot->getCharacter() == character)
       {
         levelStorage.removeAll(slot);
-        storage.push_back(slot);
+        removeSlotsFor(character);
+        storage.push_back(new StorageSlot(this, character, slot->storedTimestampAtStorage));
+        slot->deleteLater();
         return true;
       }
     }
