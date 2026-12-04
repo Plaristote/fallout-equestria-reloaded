@@ -1,6 +1,8 @@
 #include "gamelog.h"
 #include "character.h"
 #include "dynamicobject.h"
+#include "characterparty.h"
+#include "game.h"
 #include "i18n.h"
 #include "globals.h"
 #include <QFile>
@@ -46,6 +48,7 @@ QJsonObject GameLog::styleFor(const Entry& entry) const
     {"category",       entry.category},
     {"outcome",        entry.outcome},
     {"effect",         entry.effect},
+    {"origin",         entry.origin},
     {"actorIsPlayer",  entry.actor.isPlayer},
     {"targetIsPlayer", entry.target.isPlayer}
   };
@@ -158,6 +161,18 @@ GameLog::Participant GameLog::toParticipant(const QJSValue& value, const Dynamic
   return participant;
 }
 
+QString GameLog::originOf(const QJSValue& value, const DynamicObject* player)
+{
+  const auto* actor = qobject_cast<const Character*>(toDynamicObject(value));
+  const auto* playerCharacter = qobject_cast<const Character*>(player);
+
+  if (!actor)
+    return QString();
+  if (actor == playerCharacter || Game::get()->getPlayerParty()->containsCharacter(actor))
+    return "party";
+  return actor->isEnemy(playerCharacter) ? "hostile" : "neutral";
+}
+
 void GameLog::add(const QJSValue& options, const DynamicObject* player)
 {
   Entry entry;
@@ -176,6 +191,7 @@ void GameLog::add(const QJSValue& options, const DynamicObject* player)
   entry.color   = toString(options, "color");
   entry.icon    = toString(options, "icon");
   entry.actor   = toParticipant(options.property("actor"), player);
+  entry.origin  = originOf(options.property("actor"), player);
   entry.target  = toParticipant(options.property("target"), player);
   if (item.isString())
     entry.itemName = item.toString();

@@ -74,12 +74,14 @@ private:
     QVariantMap params;
     Participant actor, target;
     QString itemName;
+    QString origin; // party, hostile, neutral or null
     int amount = 0;
     bool hasAmount = false;
     QString color, icon;
   };
 
   static Participant toParticipant(const QJSValue&, const DynamicObject* player);
+  static QString originOf(const QJSValue&, const DynamicObject* player);
   static QString toString(const QJSValue& options, const QString& name);
   static QString render(const Entry&);
   static QString automaticSentence(const Entry&, const QVariantMap& variables);
