@@ -3,6 +3,7 @@
 #include "../inventoryitemlibrary.h"
 #include "game.h"
 #include "i18n.h"
+#include "../weight.h"
 #include <cmath>
 #include <QDebug>
 
@@ -78,13 +79,18 @@ bool InventoryItem::triggerInteraction(Character *character, const QString &inte
   return result;
 }
 
-int InventoryItem::getWeight() const
+double InventoryItem::getUnitWeight() const
 {
   auto itemData = InventoryItemLibrary::get()->getObject(itemType);
 
   if (itemData.isObject())
-    return itemData["weight"].toInt(1) * getQuantity();
-  return getQuantity();
+    return itemData["weight"].toDouble(1);
+  return 1;
+}
+
+double InventoryItem::getWeight() const
+{
+  return Weight::round(getUnitWeight() * getQuantity());
 }
 
 int InventoryItem::getValue() const

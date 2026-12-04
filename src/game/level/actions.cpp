@@ -3,6 +3,7 @@
 #include "game/characters/actionqueue.h"
 #include "game.h"
 #include "i18n.h"
+#include "../weight.h"
 
 ActionsComponent::ActionsComponent(QObject *parent) : ParentType(parent)
 {
@@ -222,7 +223,7 @@ void ActionsComponent::pickUpItem(Character* character, InventoryItem* item)
   Inventory* inventory = character->getInventory();
   StatModel* statistics = character->getStatistics();
 
-  if (inventory->getTotalWeight() + item->getWeight() <= statistics->get_carryWeight())
+  if (Weight::fits(inventory->getTotalWeight() + item->getWeight(), statistics->get_carryWeight()))
   {
     detachObject(item);
     inventory->addItem(item);

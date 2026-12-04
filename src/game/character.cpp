@@ -1,4 +1,5 @@
 #include "character.h"
+#include "weight.h"
 #include "game.h"
 #include "leveltask.h"
 #include "characters/actionqueue.h"
@@ -430,7 +431,7 @@ bool Character::takeLoot(InventoryItem* item, Inventory* from)
 
   if (!item || !isAlive() || !statistics)
     return false;
-  if (inventory->getTotalWeight() + item->getWeight() > statistics->get_carryWeight())
+  if (!Weight::fits(inventory->getTotalWeight() + item->getWeight(), statistics->get_carryWeight()))
     return false;
   if (from)
   {

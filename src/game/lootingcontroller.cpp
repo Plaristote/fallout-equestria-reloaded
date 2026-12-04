@@ -1,6 +1,7 @@
 #include "lootingcontroller.h"
 #include "game/leveltask.h"
 #include "game.h"
+#include "weight.h"
 
 LootingController::LootingController(QObject *parent) : QObject(parent)
 {
@@ -61,7 +62,7 @@ void LootingController::announceTaken(InventoryItem* item)
 
 bool LootingController::takeAll()
 {
-  if (target->getInventory()->getTotalWeight() <= getCapacityLeft())
+  if (Weight::fits(getCharacterUsedCapacity() + target->getInventory()->getTotalWeight(), getCharacterCapacity()))
   {
     const QList<InventoryItem*> list = target->getInventory()->getItems();
 
@@ -83,7 +84,7 @@ bool LootingController::takeAll()
 
 bool LootingController::take(InventoryItem* item, int quantity)
 {
-  if (item->getWeight() / item->getQuantity() * quantity <= getCapacityLeft())
+  if (Weight::fits(getCharacterUsedCapacity() + item->getUnitWeight() * quantity, getCharacterCapacity()))
   {
     if (target->onTakeItem(character, item, quantity))
     {

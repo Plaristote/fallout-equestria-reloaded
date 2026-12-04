@@ -1,4 +1,5 @@
 #include "inventory.h"
+#include "weight.h"
 #include "game.h"
 #include <QJsonArray>
 
@@ -225,9 +226,9 @@ QJSValue Inventory::find(QJSValue filter) const
   return array;
 }
 
-int Inventory::getTotalWeight() const
+double Inventory::getTotalWeight() const
 {
-  int total = 0;
+  double total = 0;
 
   for (auto* inventoryItem : items)
     total += inventoryItem->getWeight();
@@ -236,7 +237,7 @@ int Inventory::getTotalWeight() const
     if (inventoryItem)
       total += inventoryItem->getWeight();
   }
-  return total;
+  return Weight::round(total);
 }
 
 int Inventory::getTotalValue() const

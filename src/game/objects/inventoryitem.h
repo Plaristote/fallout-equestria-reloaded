@@ -16,7 +16,7 @@ class InventoryItem : public DynamicObject
   Q_PROPERTY(QString     description READ getDescription NOTIFY itemTypeChanged)
   Q_PROPERTY(int         ammo        MEMBER ammo NOTIFY ammoChanged)
   Q_PROPERTY(int         maxAmmo     MEMBER maxAmmo NOTIFY ammoChanged)
-  Q_PROPERTY(int         weight      READ getWeight  NOTIFY weightChanged)
+  Q_PROPERTY(double      weight      READ getWeight  NOTIFY weightChanged)
   Q_PROPERTY(int         quantity    MEMBER quantity NOTIFY quantityChanged)
   Q_PROPERTY(int         value       READ getValue NOTIFY valueChanged)
   Q_PROPERTY(bool        isVirtual   READ isVirtual NOTIFY virtualChanged)
@@ -49,7 +49,8 @@ public:
 
   int getInteractionDistance() const override { return 0; }
   QStringList getAvailableInteractions() override;
-  int         getWeight() const;
+  double      getWeight() const;
+  double      getUnitWeight() const;
   int         getValue() const;
   int         getQuantity() const { return quantity; }
   QString     getCategory() const;

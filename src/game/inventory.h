@@ -14,7 +14,7 @@ class Inventory : public QObject
   Q_PROPERTY(QQmlListProperty<InventoryItem> items READ getQmlItems NOTIFY itemsChanged)
   Q_PROPERTY(QStringList slotNames MEMBER slotNames NOTIFY slotsChanged)
   Q_PROPERTY(QStringList categoryList READ getCategoryList NOTIFY itemsChanged)
-  Q_PROPERTY(int totalWeight READ getTotalWeight NOTIFY totalWeightChanged)
+  Q_PROPERTY(double totalWeight READ getTotalWeight NOTIFY totalWeightChanged)
   Q_PROPERTY(int totalValue  READ getTotalValue  NOTIFY totalValueChanged)
 public:
   explicit Inventory(QObject *parent = nullptr);
@@ -54,7 +54,7 @@ public:
   Q_INVOKABLE InventoryItem* findOne(QJSValue filter) const;
   Q_INVOKABLE QJSValue find(QJSValue filter) const;
 
-  int getTotalWeight() const;
+  double getTotalWeight() const;
   int getTotalValue() const;
   Q_INVOKABLE int evaluateValue(Character* buyer, Character* seller) const;
 

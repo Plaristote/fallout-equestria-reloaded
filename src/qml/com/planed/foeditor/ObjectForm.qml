@@ -29,10 +29,16 @@ Pane {
     scriptList = scriptController.getScripts("items");
   }
 
+  function parseWeight(text) {
+    const weight = parseFloat(text.replace(",", "."));
+
+    return isNaN(weight) ? 0 : Math.max(0, weight);
+  }
+
   function save() {
     currentObject = {
       type: typeInput.currentValue,
-      weight: parseInt(weightInput.text),
+      weight: parseWeight(weightInput.text),
       value: parseInt(valueInput.text),
       sprite: spriteInput.currentText,
       icon: iconInput.text,
