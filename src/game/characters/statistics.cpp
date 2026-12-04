@@ -98,7 +98,7 @@ void CharacterStatistics::onCharacterSheetChanged()
 
   if (isUnique)
     characterId = getObjectName();
-  charSheet = Game::get()->getDataEngine()->makeStatModel(objectName, characterSheet);
+  charSheet = Game::get()->getDataEngine()->makeStatModel(characterId, characterSheet);
   charSheet->setParent(this);
   setStatistics(charSheet);
 }
