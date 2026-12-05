@@ -43,6 +43,17 @@ Pane {
       onPressed:      mouse.accepted = false
       onPressAndHold: mouse.accepted = false
       onReleased:     mouse.accepted = false
+      onContainsMouseChanged: {
+        if (containsMouse)
+          terminalPane.expanded = true;
+        else
+          terminalHoverTimer.start();
+      }
+    }
+    Timer {
+      id: terminalHoverTimer
+      interval: 450
+      onTriggered: terminalPane.expanded = false; 
     }
     Behavior on height {
       NumberAnimation { duration: 277 }
