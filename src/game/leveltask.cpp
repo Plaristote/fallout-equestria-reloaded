@@ -60,7 +60,9 @@ void LevelTask::registerDynamicObject(DynamicObject* object)
     addCharacterObserver(character, connect(character, &Character::itemDropped, this, [this, character](InventoryItem* item) { onItemDropped(item, character->getPosition(), static_cast<unsigned char>(character->getCurrentFloor())); }));
     addCharacterObserver(character, connect(character, &Character::characterKill, this, &LevelTask::onCharacterKill));
     if (character == getPlayer())
+    {
       addCharacterObserver(character, connect(character, &Character::floorChanged, this, [this]() { setCurrentFloor(getPlayer()->getCurrentFloor()); }, Qt::QueuedConnection));
+    }
     else
     {
       addCharacterObserver(character, connect(character->getFieldOfView(), &FieldOfView::characterDetectionUpdated, this, [this, character](Character* target, bool detected)

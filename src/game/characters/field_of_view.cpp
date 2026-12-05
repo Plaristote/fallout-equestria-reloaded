@@ -127,9 +127,13 @@ void FieldOfView::propagateChanges()
 
 void FieldOfView::reset()
 {
+  const CharacterList forgotten = GetDetectedCharacters();
+
   detected_characters.clear();
   detected_enemies.clear();
   hasChanges = true;
+  for (Character* other : forgotten)
+    emit characterUndetected(other);
 }
 
 void FieldOfView::removeObject(DynamicObject* object)
