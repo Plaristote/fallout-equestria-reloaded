@@ -3,6 +3,7 @@
 
 # include <QPoint>
 # include <QString>
+# include <tuple>
 
 struct Point
 {
@@ -14,7 +15,7 @@ struct Point
   inline bool operator!=(const QPoint& other) const { return !(*this == other); }
   inline bool operator==(const Point& other) const { return x == other.x && y == other.y && z == other.z; }
   inline bool operator!=(const Point& other) const { return !(*this == other); }
-  inline bool operator< (const Point& other) const { return z < other.z || y < other.y || x < other.x; }
+  inline bool operator< (const Point& other) const { return std::tie(z, y, x) < std::tie(other.z, other.y, other.x); }
 
   bool isInvalid() const { return x == -1 || y == -1; }
   QString toString() const { return "Point(" + QString::number(x) + ',' + QString::number(y) + ',' + QString::number(static_cast<int>(z)) + ')'; }

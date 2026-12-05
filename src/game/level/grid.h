@@ -40,6 +40,12 @@ public:
   virtual void     registerDynamicObject(DynamicObject*);
   virtual void     unregisterDynamicObject(DynamicObject*);
 
+  static inline int       getSquaredDistance(QPoint a, QPoint b)
+  {
+    const QPoint delta = a - b;
+    return a.x() * a.x() + b.x() * b.x();
+  }
+
   Q_INVOKABLE void        setCharacterPosition(Character*, int x, int y, unsigned char floor = NULL_FLOOR);
   QPoint                  getTilePosition(QPoint position) const;
   Point                   getRandomUnoccupiedTileFromZone(const TileZone*) const;

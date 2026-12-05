@@ -1,38 +1,49 @@
 #include "reach.h"
 #include "game/leveltask.h"
+#include "caseratingcallback.h"
 #include <cmath>
 #include <functional>
 #define MAX_RANGE 100
 
-static int rateCase(QJSValue callback, const Point position)
-{
-  return ScriptController::callFunction(callback, QJSValueList() << position.x << position.y << static_cast<int>(position.z)).toInt();
-}
-
-static void filterCases(QJSValue callback, QVector<Point>& candidates)
+static void filterCases(RateCallback& callback, QVector<Point>& candidates)
 {
   for (auto it = candidates.begin() ; it != candidates.end() ;)
   {
-    if (rateCase(callback, *it) < 0)
+    if (callback(*it) < 0)
       it = candidates.erase(it);
     else
       it++;
   }
 }
 
-static bool candidateCompare(Character* character, QPoint a, QPoint b)
+static bool candidateCompareRealDistance(Character* character, QPoint target, QPoint a, QPoint b)
 {
-  return character->getDistance(a) < character->getDistance(b);
+  const int straightA = GridComponent::getSquaredDistance(character->getPosition(), a);
+  const int straightB = GridComponent::getSquaredDistance(character->getPosition(), b);
+
+  if (straightA != straightB)
+    return straightA < straightB;
+  return GridComponent::getSquaredDistance(target, a) < GridComponent::getSquaredDistance(target, b);
 }
 
-static bool scriptedCandidateCompare(Character* character, QJSValue callback, Point a, Point b)
+static bool candidateCompare(Character* character, QPoint target, QPoint a, QPoint b)
 {
-  int rateA = rateCase(callback, a);
-  int rateB = rateCase(callback, b);
+  const float stepsA = character->getDistance(a); // uses pathfinding distance (see DynamicObject::getDistance)
+  const float stepsB = character->getDistance(b);
+
+  if (stepsA == stepsB)
+    return candidateCompareRealDistance(character, target, a, b);
+  return stepsA < stepsB;
+}
+
+static bool scriptedCandidateCompare(Character* character, RateCallback& callback, QPoint target, Point a, Point b)
+{
+  int rateA = callback(a);
+  int rateB = callback(b);
 
   if (rateA != rateB)
     return rateA < rateB;
-  return candidateCompare(character, a, b);
+  return candidateCompare(character, target, a, b);
 }
 
 inline static LevelGrid* getGrid(unsigned int z)
@@ -48,6 +59,7 @@ QVector<Point> ReachAction::getCandidates(int caseDistance) const
   QVector<Point> candidates;
   std::function<bool (Point, Point)> compare;
   LevelGrid* grid;
+  RateCallback cachedRateCallback(rateCallback);
 
   if (caseDistance > MAX_RANGE)
     return candidates;
@@ -63,13 +75,13 @@ QVector<Point> ReachAction::getCandidates(int caseDistance) const
         candidates << candidatePosition;
     }
   }
-  if (rateCallback.isCallable())
+  if (cachedRateCallback)
   {
-    filterCases(rateCallback, candidates);
-    compare = std::bind(&scriptedCandidateCompare, character, rateCallback, std::placeholders::_1, std::placeholders::_2);
+    filterCases(cachedRateCallback, candidates);
+    compare = std::bind(&scriptedCandidateCompare, character, std::ref(cachedRateCallback), QPoint(position.x, position.y), std::placeholders::_1, std::placeholders::_2);
   }
   else
-    compare = std::bind(&candidateCompare, character, std::placeholders::_1, std::placeholders::_2);
+    compare = std::bind(&candidateCompare, character, QPoint(position.x, position.y), std::placeholders::_1, std::placeholders::_2);
   std::sort(candidates.begin(), candidates.end(), compare);
   return candidates;
 }

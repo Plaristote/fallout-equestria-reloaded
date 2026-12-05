@@ -418,10 +418,7 @@ QPoint GridComponent::getRenderPositionForTile(int x, int y, unsigned char z)
 
 float GridComponent::getDistance(QPoint pa, QPoint pb) const
 {
-  auto a = pa.x() - pb.x();
-  auto b = pa.y() - pb.y();
-
-  return std::sqrt(static_cast<float>(a * a + b * b));
+  return std::sqrt(static_cast<float>(getSquaredDistance(pa, pb)));
 }
 
 QPoint GridComponent::getClosestPosition(const TileZone* zone, QPoint ref) const
