@@ -38,6 +38,7 @@ class LevelRenderer : public QQuickItem
 
 public:
   explicit LevelRenderer(QQuickItem *parent = nullptr);
+  ~LevelRenderer() override;
 
   LevelTask*   levelController() const { return m_levelController; }
   void         setLevelController(LevelTask *controller);
@@ -59,6 +60,8 @@ signals:
   void         visibleZonesChanged();
 
 private:
+  void         releaseResources() override;
+  void         releaseGraphics();
   void         initializeItemsRenderers();
   void         initializeTilemap();
   void         ensureDummyDarkMaskTexture();

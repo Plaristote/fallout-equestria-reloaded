@@ -6,6 +6,7 @@
 #include <algorithm>
 #include "renderer.h"
 #include "../leveltask.h"
+#include "renderer/cleanup.h"
 #include "renderer/tileeffectnode.h"
 #include "renderer/items/roofs.h"
 #include "renderer/items/walls.h"
@@ -18,6 +19,35 @@ LevelRenderer::LevelRenderer(QQuickItem *parent) : QQuickItem(parent)
 {
   setFlag(QQuickItem::ItemHasContents, true);
   m_elapsedTimer.start();
+}
+
+LevelRenderer::~LevelRenderer()
+{
+  releaseGraphics();
+}
+
+void LevelRenderer::releaseResources()
+{
+  releaseGraphics();
+}
+
+void LevelRenderer::releaseGraphics()
+{
+  if (window() && m_textureCache) [[likely]]
+  {
+    auto* job = new GraphicsCleanupJob;
+
+    m_itemsRenderers.clear();
+    m_objectsRenderer = nullptr;
+    m_zonesRenderer = nullptr;
+    m_wallsRenderer = nullptr;
+    m_roofsRenderer = nullptr;
+    job->textureCache = std::move(m_textureCache);
+    job->daylightMask = std::move(m_daylightMask);
+    job->dummyDarkMaskTexture = std::move(m_dummyDarkMaskTexture);
+    window()->scheduleRenderJob(job, QQuickWindow::AfterSynchronizingStage);
+    window()->update();
+  }
 }
 
 void LevelRenderer::setLevelController(LevelTask *controller)
