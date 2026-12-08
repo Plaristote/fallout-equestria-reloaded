@@ -2,6 +2,7 @@
 #include "candidatesolution.h"
 #include "caselocker.h"
 #include "dooraccesscache.h"
+#include "pushing.h"
 #include "tilemap/tilemap.h"
 #ifdef PATHFINDING_DEBUG
 # define PATHDEBUG(message) qDebug() << message;
@@ -119,6 +120,7 @@ bool ZoneGrid::findPath(Point from, const QVector<Point> &to, QList<Point> &path
   PathZone*                          fromZone   = getPathZone(from);
   if (!fromCase || !fromZone) return false;
   DoorAccessCache                    doorCache;
+  Pushing::Cache                     pushCache;
   const QVector<Point>               reachable  = reachability.filter(*this, from, to, character);
   if (reachable.isEmpty()) return false;
   LevelGrid::CaseContent*            targetCase = getGridCase(reachable.first());

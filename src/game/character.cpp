@@ -1,4 +1,5 @@
 #include "character.h"
+#include "game/pathfinding/pushing.h"
 #include "weight.h"
 #include "game.h"
 #include "leveltask.h"
@@ -216,6 +217,47 @@ void Character::moveAway(Character* target)
       actionQueue->start();
     }
   }
+}
+
+bool Character::getPushedBy(Character* pusher)
+{
+  auto* level = LevelTask::get();
+  auto* grid  = level ? level->getFloorGrid(getCurrentFloor()) : nullptr;
+  auto* here  = grid ? grid->getGridCase(getPoint()) : nullptr;
+
+  if (pusher && canGoThrough(pusher))
+  {
+    auto candidates = Pushing::escapeCases(*here, pusher->getPoint());
+    const QList<Point>& pusherPath = pusher->getCurrentPath();
+
+    if (!candidates.isEmpty())
+    {
+      // Get away from the pusher, yet avoid his path
+      std::sort(candidates.begin(), candidates.end(), [&](const LevelGrid::CaseContent* a, const LevelGrid::CaseContent* b)
+      {
+        bool inTheWayA = pusherPath.contains(a->position);
+        bool inTheWayB = pusherPath.contains(b->position);
+
+        if (inTheWayA != inTheWayB)
+          return inTheWayB;
+        return GridComponent::getSquaredDistance(pusher->getPosition(), a->position)
+             > GridComponent::getSquaredDistance(pusher->getPosition(), b->position);
+      });
+      Point destination = candidates.first()->position;
+
+      // Trade place with pusher if there's no other options
+      if (pusherPath.contains(destination))
+        destination = pusher->getPoint();
+      connect(this, &Sprite::movementFinished, this, [this]()
+      {
+        if (!getAnimation().startsWith("fall"))
+          onIdle();
+      }, Qt::SingleShotConnection);
+      moveTo(destination);
+      return true;
+    }
+  }
+  return false;
 }
 
 QString Character::getDialogName()
@@ -445,4 +487,9 @@ bool Character::takeLoot(InventoryItem* item, Inventory* from)
   else
     return false;
   return true;
+}
+  
+bool Character::canGoThrough(Character* character) const
+{
+  return isAlive() && actionQueue->isEmpty() && CharacterMovement::canGoThrough(character);
 }

@@ -67,7 +67,7 @@ public:
   Q_INVOKABLE float getDistance(int x, int y) const { return getDistance(QPoint(x, y)); }
   float             getDistance(QPoint) const;
   virtual int getInteractionDistance() const { return blocksPath ? 1 : 0; }
-  virtual QStringList getAvailableInteractions();
+  virtual QStringList getAvailableInteractions() const;
   QPoint getSpriteOffset() const;
   void   setSpriteOffset(QPoint);
 

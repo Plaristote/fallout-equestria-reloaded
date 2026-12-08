@@ -1,4 +1,5 @@
 #include "playermovement.h"
+#include "game/pathfinding/pushing.h"
 #include "game.h"
 #include "game/characters/actionqueue.h"
 #include "i18n.h"
@@ -73,6 +74,10 @@ QJSValue PlayerMovementComponent::previewPathTo(int x, int y)
     for (const auto& point : std::as_const(path))
     {
       int cost = grid.actionPointCost(lastPosition, point);
+      auto* gridCase = grid.getGridCase(point);
+
+      if (gridCase && Pushing::isOccupiedByOther(*gridCase, player))
+        cost += Pushing::ApCost;
       QJSValue position = scriptEngine.newObject();
 
       totalCost += cost;

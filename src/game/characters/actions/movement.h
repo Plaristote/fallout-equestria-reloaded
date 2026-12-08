@@ -2,6 +2,7 @@
 # define MOVEMENT_ACTION_H
 
 # include "base.h"
+# include "game/pathfinding/levelgrid.h"
 # include <QPoint>
 
 class MovementAction : public ActionBase
@@ -25,8 +26,10 @@ protected:
 
   Point target;
   bool forced = false;
+  bool pushFailed = false;
 private:
   bool findPath() const;
+  bool pushThrough(LevelGrid::CaseConnection&, LevelGrid::CaseContent&, int moveApCost);
   bool firstRound = true;
 };
 

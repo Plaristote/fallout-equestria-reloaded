@@ -88,6 +88,24 @@ void CharacterMovement::truncatePath(unsigned int maxSize)
   currentPath.resize(std::min<unsigned int>(currentPath.size(), maxSize));
 }
 
+bool CharacterMovement::canGoThrough(Character* character) const
+{
+  auto* level = LevelTask::get();
+
+  if (level) [[likely]]
+  {
+    if (level->isInCombat(character))
+    {
+      const QJSValue allowed = scriptProperty("canPushInCombat");
+
+      if (allowed.isBool())
+        return allowed.toBool();
+    }
+    return getAvailableInteractions().contains("push");
+  }
+  return false;
+}
+
 void CharacterMovement::load(const QJsonObject& data)
 {
   const QJsonArray jsonPath = data["currentPath"].toArray();

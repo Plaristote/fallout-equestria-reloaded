@@ -6,7 +6,7 @@ Elevator::Elevator(QObject *parent) : DynamicObject(parent)
   floorA = floorB = NULL_FLOOR;
 }
 
-QStringList Elevator::getAvailableInteractions()
+QStringList Elevator::getAvailableInteractions() const
 {
   if (script && script->hasMethod("getAvailableInteractions"))
     return script->call("getAvailableInteractions").toVariant().toStringList();

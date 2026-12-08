@@ -19,7 +19,7 @@ public:
   void load(const QJsonObject&) override;
   void save(QJsonObject&) const override;
 
-  QStringList getAvailableInteractions() override;
+  QStringList getAvailableInteractions() const override;
   int getInteractionDistance() const override { return 0; }
   Q_INVOKABLE void setPositionA(int x, int y, unsigned int z) { setPositionA({x,y}, static_cast<unsigned char>(z)); }
   Q_INVOKABLE void setPositionB(int x, int y, unsigned int z) { setPositionB({x,y}, static_cast<unsigned char>(z)); }

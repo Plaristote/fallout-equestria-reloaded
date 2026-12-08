@@ -23,7 +23,7 @@ public:
 
   QVector<Point> getInteractionPositions() const;
   int getInteractionDistance() const override { return 0; }
-  QStringList getAvailableInteractions() override;
+  QStringList getAvailableInteractions() const override;
   Q_INVOKABLE bool bustOpen(int damage);
   bool isBlockingPath() const override { return false; }
   bool triggerInteraction(Character* character, const QString& interactionType) override;

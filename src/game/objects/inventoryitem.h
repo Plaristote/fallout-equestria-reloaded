@@ -48,7 +48,7 @@ public:
   Q_INVOKABLE bool           hasSameStolenMark(InventoryItem* other) const;
 
   int getInteractionDistance() const override { return 0; }
-  QStringList getAvailableInteractions() override;
+  QStringList getAvailableInteractions() const override;
   double      getWeight() const;
   double      getWeightOf(int quantity) const;
   double      getUnitWeight() const;

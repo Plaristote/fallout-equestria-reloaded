@@ -167,7 +167,7 @@ bool Doorway::canGoThrough(Character* character) const
   return !locked || character->getInventory()->count(keyName) > 0;
 }
 
-QStringList Doorway::getAvailableInteractions()
+QStringList Doorway::getAvailableInteractions() const
 {
   if (script && script->hasMethod("getAvailableInteractions"))
     return script->call("getAvailableInteractions").toVariant().toStringList();

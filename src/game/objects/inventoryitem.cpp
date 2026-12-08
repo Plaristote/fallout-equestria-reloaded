@@ -61,7 +61,7 @@ QString InventoryItem::getDisplayName() const
   return i18n->t("items." + itemType);
 }
 
-QStringList InventoryItem::getAvailableInteractions()
+QStringList InventoryItem::getAvailableInteractions() const
 {
   if (script && script->hasMethod("getAvailableInteractions"))
     return DynamicObject::getAvailableInteractions();

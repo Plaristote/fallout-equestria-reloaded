@@ -18,7 +18,7 @@ public:
 
   virtual void updateTasks(qint64 delta) override;
   Inventory* getInventory() { return inventory; }
-  virtual QStringList getAvailableInteractions() override;
+  virtual QStringList getAvailableInteractions() const override;
 
   Q_INVOKABLE bool onInspectInventory(Character*);
   Q_INVOKABLE bool onTakeItem(Character*, InventoryItem*, int quantity = 1);

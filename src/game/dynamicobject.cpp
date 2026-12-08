@@ -82,7 +82,7 @@ float DynamicObject::getDistance(QPoint other) const
   //return std::sqrt(static_cast<float>(a * a + b * b));
 }
 
-QStringList DynamicObject::getAvailableInteractions()
+QStringList DynamicObject::getAvailableInteractions() const
 {
   if (script && script->hasMethod("getAvailableInteractions"))
     return script->call("getAvailableInteractions").toVariant().toStringList();

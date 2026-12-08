@@ -139,7 +139,7 @@ bool ReachAction::trigger()
 void ReachAction::triggerNextMovement()
 {
   MovementAction::triggerNextMovement();
-  if (state == Interrupted)
+  if (state == Interrupted && !pushFailed)
   {
     auto* level = LevelTask::get();
 

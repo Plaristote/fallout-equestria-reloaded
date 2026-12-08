@@ -2,6 +2,7 @@
 #include "tilemap/tilezone.h"
 #include "../objects/doorway.h"
 #include "dooraccesscache.h"
+#include "pushing.h"
 #include <cmath>
 
 bool LevelGrid::CaseContent::isBlocked() const
@@ -132,7 +133,9 @@ AstarPathfinding<LevelGrid::CaseContent>::Successors LevelGrid::CaseContent::Get
   {
     CaseContent* node = connection->getTargetFor(this);
 
-    if ((!parent || node->position != parent->position) && !node->isBlocked() && connection->canGoThrough(actor))
+    if ((!parent || node->position != parent->position)
+        && (!node->isBlocked() || Pushing::canPush(actor, *node, position))
+        && connection->canGoThrough(actor))
       results.push_back(node);
   }
   return results;

@@ -33,6 +33,7 @@ public:
   QList<Point>&             rcurrentPath() { return currentPath; }
   Q_INVOKABLE bool          isInZone(TileZone* value) const { return currentZones.indexOf(value) >= 0; }
   Q_INVOKABLE void          truncatePath(unsigned int maxSize);
+  Q_INVOKABLE virtual bool  canGoThrough(Character*) const;
 
 public slots:
   virtual void onIdle();

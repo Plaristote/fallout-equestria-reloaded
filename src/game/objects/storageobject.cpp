@@ -30,7 +30,7 @@ void StorageObject::updateTasks(qint64 delta)
     item->updateTasks(delta);
 }
 
-QStringList StorageObject::getAvailableInteractions()
+QStringList StorageObject::getAvailableInteractions() const
 {
   QStringList results = DynamicObject::getAvailableInteractions();
 

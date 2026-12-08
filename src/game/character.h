@@ -29,20 +29,22 @@ public:
   void save(QJsonObject&) const override;
 
   QObject* qpropertyActionQueue() const { return reinterpret_cast<QObject*>(actionQueue); }
-  ActionQueue* getActionQueue() const { return actionQueue; }
-  Q_INVOKABLE QString getDialogName();
-  unsigned int getXpValue() const;
-  int              getMorale() const { return morale; }
-  bool             shouldJoinFight() const;
-  Q_INVOKABLE bool isMoving() const override { return Sprite::isMoving() || currentPath.size() > 0; }
-  bool         isSpriteMoving() const { return Sprite::isMoving(); }
-  int          getZIndex() const override { return isAlive() ? 2 : 1; }
-  int          getCoverValue() const override { return 10; }
-  Q_INVOKABLE void moveAway(Character*);
+  ActionQueue*         getActionQueue() const { return actionQueue; }
+  Q_INVOKABLE QString  getDialogName();
+  unsigned int         getXpValue() const;
+  int                  getMorale() const { return morale; }
+  bool                 shouldJoinFight() const;
+  Q_INVOKABLE bool     isMoving() const override { return Sprite::isMoving() || currentPath.size() > 0; }
+  bool                 isSpriteMoving() const { return Sprite::isMoving(); }
+  int                  getZIndex() const override { return isAlive() ? 2 : 1; }
+  int                  getCoverValue() const override { return 10; }
+  bool                 canGoThrough(Character*) const override;
+  Q_INVOKABLE void     moveAway(Character*);
+  Q_INVOKABLE bool     getPushedBy(Character* pusher);
   Q_INVOKABLE QJSValue findLootInRange(float radius, bool withContainers = false);
   Q_INVOKABLE bool     takeLoot(InventoryItem*, Inventory* from = nullptr);
 
-  int getInteractionDistance() const override;
+  int  getInteractionDistance() const override;
   int  getSneakAbility() const override;
   bool isBlockingPath() const override { return isAlive(); }
 
