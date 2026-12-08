@@ -31,16 +31,11 @@ inline void TaskRunner::runTasks(qint64 delta)
 
     if (it->timeLeft <= elapsedTime)
     {
-      int totalIterations = 1;
+      int totalIterations;
 
       elapsedTime -= it->timeLeft;
-      if (elapsedTime >= it->interval)
-      {
-        totalIterations += static_cast<int>(elapsedTime / it->interval);
-        it->timeLeft = elapsedTime % it->interval;
-      }
-      else
-        it->timeLeft = it->interval - elapsedTime;
+      totalIterations += static_cast<int>(elapsedTime / it->interval);
+      it->timeLeft = it->interval - elapsedTime % it->interval;
       if (!it->infinite && totalIterations >= it->iterationCount)
       {
         totalIterations = it->iterationCount;
