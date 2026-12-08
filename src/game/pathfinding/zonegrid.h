@@ -3,6 +3,7 @@
 
 # include "pathzone.h"
 # include "levelgrid.h"
+# include "reachability.h"
 
 class LevelGrid;
 
@@ -24,6 +25,7 @@ public:
 
   QVector<LevelGrid*> levels;
   QVector<PathZone>   zones;
+  Reachability        reachability;
 };
 
 #endif // ZONEGRID_H

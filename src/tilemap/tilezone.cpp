@@ -3,6 +3,7 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QDebug>
+#include "game/pathfinding/reachability.h"
 
 TileZone::TileZone(QObject *parent) : TileMask(parent)
 {
@@ -10,6 +11,15 @@ TileZone::TileZone(QObject *parent) : TileMask(parent)
   clippedRect.setX(72 * 2); clippedRect.setY(0);
   clippedRect.setWidth(72);
   clippedRect.setHeight(36);
+}
+
+void TileZone::setAccessBlocked(bool value)
+{
+  if (accessBlocked != value)
+  {
+    accessBlocked = value;
+    Reachability::invalidate();
+  }
 }
 
 void TileZone::load(const QJsonObject& object, const QSize mapSize, const QString& tiledVersion)

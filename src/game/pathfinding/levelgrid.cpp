@@ -1,4 +1,5 @@
 #include "levelgrid.h"
+#include "reachability.h"
 #include "../level/grid.h"
 #include "tilemap/tilemap.h"
 #include "../dynamicobject.h"
@@ -26,6 +27,8 @@ void LevelGrid::setZoneCases(TileZone* zone, QVector<QPoint> positions)
 {
   QVector<CaseContent*>& cases = zoneCases[zone];
 
+  if (zone->getAccessBlocked())
+    Reachability::invalidate();
   for (auto it = cases.begin() ; it != cases.end() ;)
   {
     if (positions.contains((*it)->position))
@@ -160,6 +163,8 @@ int LevelGrid::getCoverValue(int x, int y) const
 
 void LevelGrid::setCaseOccupant(CaseContent& _case, DynamicObject* occupant)
 {
+  bool obstacle = _case.occupant && !_case.occupant->isCharacter();
+
   if (occupant && occupant->isBlockingPath())
   {
     _case.occupied = true;
@@ -169,6 +174,11 @@ void LevelGrid::setCaseOccupant(CaseContent& _case, DynamicObject* occupant)
   {
     _case.occupied = false;
     _case.occupant = nullptr;
+  }
+  if (obstacle != _case.obstacle)
+  {
+    _case.obstacle = obstacle;
+    Reachability::invalidate();
   }
 }
 

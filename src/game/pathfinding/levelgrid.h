@@ -36,6 +36,8 @@ public:
     char                         hcover = 0, vcover = 0, cover = 0;
     bool                         hwall = false, vwall = false, block = false;
     bool                         occupied = false;
+    bool                         obstacle = false; // occupied by something which is not a character
+    int                          region = -1;      // see Reachability
     DynamicObject*               occupant = nullptr;
     Point                        position;
     std::vector<CaseConnection*> connections;

@@ -44,6 +44,7 @@ void ZoneGrid::connectCases(Point a, Point b)
   if (caseA && caseB && zoneA && zoneB && caseA->connectionWith(caseB) == nullptr)
   {
     caseA->connectWith(caseB);
+    Reachability::invalidate();
     if (zoneA != zoneB)
     {
       zoneA->addExitTowards(zoneB, {caseA, caseB});
@@ -62,6 +63,7 @@ void ZoneGrid::disconnectCases(Point a, Point b)
   if (caseA && caseB && caseA->connectionWith(caseB) != nullptr)
   {
     caseA->disconnectFrom(caseB);
+    Reachability::invalidate();
     if (zoneA != zoneB)
     {
       zoneA->removeExitTowards(zoneB, {caseA, caseB});

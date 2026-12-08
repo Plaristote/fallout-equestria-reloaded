@@ -183,6 +183,7 @@ void ZoneGrid::prepareZoneGrid(QVector<LevelGrid*> grids)
   unsigned int n = 1;
 
   levels = grids;
+  Reachability::invalidate();
   for (LevelGrid* grid : grids)
     prepareZoneGridForFloor(*this, grid);
   for (PathZone& zone : zones)

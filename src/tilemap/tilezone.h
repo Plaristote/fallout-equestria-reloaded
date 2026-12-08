@@ -21,7 +21,7 @@ class TileZone : public TileMask
   Q_PROPERTY(QPoint       offset MEMBER offset NOTIFY tilesChanged)
   Q_PROPERTY(unsigned int floor READ getFloor NOTIFY floorChanged)
   Q_PROPERTY(QRect        clippedRect MEMBER clippedRect CONSTANT)
-  Q_PROPERTY(bool         accessBlocked MEMBER accessBlocked)
+  Q_PROPERTY(bool         accessBlocked READ getAccessBlocked WRITE setAccessBlocked)
   Q_PROPERTY(int          positionCount READ getPositionCount NOTIFY tilesChanged)
   Q_PROPERTY(bool         enabled MEMBER enabled NOTIFY enabledChanged)
 public:
@@ -37,7 +37,7 @@ public:
 
   inline bool isEnabled() const { return enabled; }
   inline bool getAccessBlocked() const { return accessBlocked; }
-  inline void setAccessBlocked(bool value) { accessBlocked = value; }
+  void setAccessBlocked(bool value);
   Q_INVOKABLE bool isInside(int x, int y, int z) const override;
   bool isInside(int x, int y) const override { return isInside(x, y, floor); }
   const QList<QPoint>& getPositions() const { return positions; }

@@ -1,4 +1,5 @@
 #include "doorway.h"
+#include "game/pathfinding/reachability.h"
 #include "tilemap/tilezone.h"
 #include "game.h"
 #include "i18n.h"
@@ -57,6 +58,7 @@ void Doorway::removeTileConnections()
   for (void* caseContent : std::as_const(tileConnections))
     reinterpret_cast<LevelGrid::CaseConnection*>(caseContent)->doorway = nullptr;
   tileConnections.clear();
+  Reachability::invalidate();
 }
 
 static const QVector<QPoint> getTileConnectionTargets(OrientedSprite::Direction orientation)
