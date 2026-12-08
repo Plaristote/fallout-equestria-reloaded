@@ -81,125 +81,54 @@ static QVector<PathZone> makePathZonesFrom(QVector<LevelGrid::CaseContent*> miss
   return zoneList;
 }
 
-static QVector<PathZone> subdivideZoneGrid(QRect rect, LevelGrid* grid)
-{
-  QVector<LevelGrid::CaseContent*> cases;
-
-  // step 1: register all the cases within the zone
-  for (int x = rect.left() ; x < rect.right() ; ++x)
-  {
-    for (int y = rect.top() ; y < rect.bottom() ; ++y)
-    {
-      auto* gridCase = grid->getGridCase(x, y);
-
-      if (gridCase && gridCase->connections.size())
-        cases.push_back(gridCase);
-    }
-  }
-  return makePathZonesFrom(cases);
-}
-
-static void adjustZoneSize(QRect& zoneSize, QPoint position)
-{
-  if (position.x() < zoneSize.x())
-    zoneSize.setLeft(position.x());
-  else if (position.x() > zoneSize.x())
-    zoneSize.setRight(position.x());
-  if (position.y() < zoneSize.y())
-    zoneSize.setTop(position.y());
-  else if (position.y() > zoneSize.bottom())
-    zoneSize.setBottom(position.y());
-}
-
-static QVector<LevelGrid::CaseContent*> getCaseSubset(const QVector<LevelGrid::CaseContent*>& cases, QRect rect)
-{
-  QVector<LevelGrid::CaseContent*> subset;
-
-  for (auto it = cases.begin() ; it != cases.end() ; ++it)
-  {
-    if (rect.contains((*it)->position))
-      subset.push_back(*it);
-  }
-  return subset;
-}
-
 static QPoint findUpperLeftPoint(const QVector<LevelGrid::CaseContent*>& cases)
 {
-  if (cases.size())
-  {
-    QPoint result = cases.first()->position;
+  QPoint result = cases.first()->position;
 
-    for (const LevelGrid::CaseContent* caseContent : cases)
-    {
-      Point position = caseContent->position;
-      if (result.x() > position.x)
-        result.setX(position.x);
-      if (result.y() > position.y)
-        result.setY(position.y);
-    }
-    return result;
+  for (const LevelGrid::CaseContent* gridCase : cases)
+  {
+    result.setX(std::min(result.x(), gridCase->position.x));
+    result.setY(std::min(result.y(), gridCase->position.y));
   }
-  return QPoint();
+  return result;
 }
 
-static QVector<PathZone> subdivicePathZoneFromLayer(QRect zoneSize, QVector<LevelGrid::CaseContent*>& cases, const int granularityInt = ZONE_GRANULARITY)
+static QVector<PathZone> subdivideCases(const QVector<LevelGrid::CaseContent*>& cases, QPoint origin, int granularity)
 {
+  QMap<QPair<int, int>, QVector<LevelGrid::CaseContent*>> squares;
   QVector<PathZone> zones;
-  QVector<QRect>    parts;
-  const double      granularity = static_cast<double>(granularityInt);
-  const QPoint      zoneBaseSize(granularityInt, granularityInt);
-  const QPoint      upperLeft = findUpperLeftPoint(cases);
 
-  for (int x = 0 ; x < std::ceil(zoneSize.width() / granularity) ; ++x)
+  for (auto* gridCase : cases)
   {
-    for (int y = 0 ; y < std::ceil(zoneSize.height() / granularity) ; ++y)
-    {
-      QPoint   topLeft = upperLeft + QPoint(x * granularityInt, y * granularityInt);
+    const int x = (gridCase->position.x - origin.x()) / granularity;
+    const int y = (gridCase->position.y - origin.y()) / granularity;
 
-      parts << QRect(topLeft, topLeft + zoneBaseSize);
-    }
+    squares[qMakePair(x, y)].push_back(gridCase);
   }
-  for (const auto& part : parts)
-    zones << makePathZonesFrom(getCaseSubset(cases, part));
+  for (const auto& square : std::as_const(squares))
+    zones << makePathZonesFrom(square);
   return zones;
 }
 
-static QVector<PathZone> preparePathZoneFromLayer(LevelGrid* grid, const TileZone* source, QVector<LevelGrid::CaseContent*>& allCases)
+static QVector<LevelGrid::CaseContent*> takeCasesFrom(QVector<LevelGrid::CaseContent*>& cases, const TileZone& area)
 {
-  QVector<LevelGrid::CaseContent*> cases;
-  const auto& positions = source->getPositions();
-  QRect zoneSize;
-  int granularity = source->getGranularity();
+  const auto& positions = area.getPositions();
+  QVector<LevelGrid::CaseContent*> taken, left;
 
-  if (allCases.size() > 1)
+  for (auto* gridCase : std::as_const(cases))
   {
-    QPoint origin(allCases.first()->position);
-    zoneSize = QRect(origin, origin);
-  }
-  for (auto it = allCases.begin() ; it != allCases.end() ;)
-  {
-    auto* gridCase = *it;
-
-    adjustZoneSize(zoneSize, gridCase->position);
-    if (positions.indexOf(gridCase->position) >= 0)
-    {
-      cases.push_back(gridCase);
-      it = allCases.erase(it);
-    }
+    if (positions.contains(gridCase->position))
+      taken.push_back(gridCase);
     else
-      ++it;
+      left.push_back(gridCase);
   }
-  if (granularity == 0)
-    granularity = ZONE_GRANULARITY;
-  if (granularity > 0 && (zoneSize.width() > granularity || zoneSize.height() > granularity))
-    return subdivicePathZoneFromLayer(zoneSize, cases, granularity);
-  return makePathZonesFrom(cases);
+  cases = left;
+  return taken;
 }
 
-static void prepareZoneGridForFloorUsingTilemap(ZoneGrid& zoneGrid, LevelGrid* grid)
+static void prepareZoneGridForFloor(ZoneGrid& zoneGrid, LevelGrid* grid)
 {
-  const auto& mapZones = grid->getTilemap()->getPathfindindingZones();
-  QVector<LevelGrid::CaseContent*> allCases;
+  QVector<LevelGrid::CaseContent*> remaining;
 
   for (int x = 0 ; x < grid->getSize().width() ; ++x)
   {
@@ -208,33 +137,26 @@ static void prepareZoneGridForFloorUsingTilemap(ZoneGrid& zoneGrid, LevelGrid* g
       auto* gridCase = grid->getGridCase(x, y);
 
       if (gridCase && gridCase->connections.size())
-        allCases.push_back(gridCase);
+        remaining.push_back(gridCase);
     }
   }
-  for (const auto* mapZone : mapZones)
-    zoneGrid.zones << preparePathZoneFromLayer(grid, mapZone, allCases);
-  if (allCases.size() > 0)
-    zoneGrid.zones << makePathZonesFrom(allCases);
-}
-
-static void prepareZoneGridForFloor(ZoneGrid& zoneGrid, LevelGrid* grid)
-{
-  QVector<QRect> parts;
-  const int      granularityInt = ZONE_GRANULARITY;
-  const double   granularity = static_cast<double>(granularityInt);
-  const QPoint   zoneBaseSize(granularityInt, granularityInt);
-
-  for (int x = 0 ; x < std::ceil(grid->getSize().width() / granularity) ; ++x)
+  for (const TileZone* area : grid->getTilemap()->getPathfindindingZones())
   {
-    for (int y = 0 ; y < std::ceil(grid->getSize().height() / granularity) ; ++y)
-    {
-      QPoint   topLeft(x * granularityInt, y * granularityInt);
+    const auto cases = takeCasesFrom(remaining, *area);
+    const int  granularity = area->getGranularity();
 
-      parts << QRect(topLeft, topLeft + zoneBaseSize);
-    }
+    if (cases.isEmpty())
+      continue ;
+    // Granularity:
+    // - < 0 -> keeps the area in one piece
+    // - 0   -> uses default granularity
+    // - > 0 -> subdivide the area in zones of granularity*granularity
+    if (granularity < 0)
+      zoneGrid.zones << makePathZonesFrom(cases);
+    else
+      zoneGrid.zones << subdivideCases(cases, findUpperLeftPoint(cases), granularity > 0 ? granularity : ZONE_GRANULARITY);
   }
-  for (const auto& part : parts)
-    zoneGrid.zones << subdivideZoneGrid(part, grid);
+  zoneGrid.zones << subdivideCases(remaining, QPoint(0, 0), ZONE_GRANULARITY);
 }
 
 static void connectPathZones(PathZone& zone, QVector<PathZone>& zones)
@@ -262,12 +184,7 @@ void ZoneGrid::prepareZoneGrid(QVector<LevelGrid*> grids)
 
   levels = grids;
   for (LevelGrid* grid : grids)
-  {
-    if (grid->hasPathfindingZones())
-      prepareZoneGridForFloorUsingTilemap(*this, grid);
-    else
-      prepareZoneGridForFloor(*this, grid);
-  }
+    prepareZoneGridForFloor(*this, grid);
   for (PathZone& zone : zones)
   {
     zone.id = n++;
