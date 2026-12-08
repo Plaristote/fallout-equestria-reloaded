@@ -33,6 +33,7 @@ signals:
 
 private slots:
   void onDetected();
+  void onSneakingChanged();
 
 private:
   bool sneaking = false;

@@ -7,6 +7,12 @@ DetectableComponent::DetectableComponent(QObject *parent) : ParentType(parent)
 {
   connect(this, &DetectableComponent::detected, this, &DetectableComponent::hiddenChanged);
   connect(this, &DetectableComponent::detected, this, &DetectableComponent::onDetected);
+  connect(this, &DetectableComponent::sneakingChanged, this, &DetectableComponent::onSneakingChanged);
+}
+
+void DetectableComponent::onSneakingChanged()
+{
+  scriptCall("onSneakingChanged", QJSValueList() << sneaking);
 }
 
 void DetectableComponent::load(const QJsonObject& data)
