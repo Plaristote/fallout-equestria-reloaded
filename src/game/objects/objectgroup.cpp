@@ -267,7 +267,7 @@ void ObjectGroup::propagateFloorUpdate()
     object->setCurrentFloor(getCurrentFloor());
 }
 
-void ObjectGroup::eachObject(std::function<void (DynamicObject *)> callback) const
+void ObjectGroup::eachObject(const std::function<void (DynamicObject *)>& callback) const
 {
   for (ObjectGroup* group : groups)
     group->eachObject(callback);
@@ -275,7 +275,7 @@ void ObjectGroup::eachObject(std::function<void (DynamicObject *)> callback) con
     callback(object);
 }
 
-void ObjectGroup::eachGroup(std::function<void (ObjectGroup*)> callback) const
+void ObjectGroup::eachGroup(const std::function<void (ObjectGroup*)>& callback) const
 {
   for (ObjectGroup* group : groups)
   {
@@ -289,10 +289,16 @@ QVector<DynamicObject*> ObjectGroup::allDynamicObjects() const
   QVector<DynamicObject*> results;
 
   results.reserve(512);
-  for (ObjectGroup* group : groups)
-    results << group->allDynamicObjects();
-  collectObjects(results);
+  appendAllObjects(results);
   return results;
+}
+
+void ObjectGroup::appendAllObjects(QVector<DynamicObject*>& results) const
+{
+  for (ObjectGroup* group : groups)
+    group->appendAllObjects(results);
+  for (DynamicObject* object : objects)
+    results << object;
 }
 
 QList<ObjectGroup*> ObjectGroup::allObjectGroups() const
@@ -306,18 +312,22 @@ QList<ObjectGroup*> ObjectGroup::allObjectGroups() const
   return results;
 }
 
-QVector<DynamicObject*> ObjectGroup::findDynamicObjects(std::function<bool (DynamicObject &)> compare) const
+QVector<DynamicObject*> ObjectGroup::findDynamicObjects(const std::function<bool (DynamicObject &)>& compare) const
 {
   QVector<DynamicObject*> results;
 
-  results.reserve(objectCount());
-  for (ObjectGroup* group : groups)
-    results << group->findDynamicObjects(compare);
-  collectObjects(compare, results);
+  appendMatchingObjects(compare, results);
   return results;
 }
 
-QSet<DynamicObject*> ObjectGroup::findDynamicObjectSet(std::function<bool (DynamicObject &)> compare) const
+void ObjectGroup::appendMatchingObjects(const std::function<bool (DynamicObject &)>& compare, QVector<DynamicObject*>& results) const
+{
+  for (ObjectGroup* group : groups)
+    group->appendMatchingObjects(compare, results);
+  collectObjects(compare, results);
+}
+
+QSet<DynamicObject*> ObjectGroup::findDynamicObjectSet(const std::function<bool (DynamicObject &)>& compare) const
 {
   auto array = findDynamicObjects(compare);
   return QSet<DynamicObject*>(array.begin(), array.end());
@@ -347,9 +357,8 @@ void ObjectGroup::collectObjects(QVector<DynamicObject*>& results) const
     results << object;
 }
 
-void ObjectGroup::collectObjects(std::function<bool (DynamicObject &)> compare, QVector<DynamicObject*>& results) const
+void ObjectGroup::collectObjects(const std::function<bool (DynamicObject &)>& compare, QVector<DynamicObject*>& results) const
 {
-  results.reserve(results.size() + objects.size());
   for (DynamicObject* object : objects)
   {
     if (compare(*object))

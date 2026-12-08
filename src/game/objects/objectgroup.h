@@ -46,14 +46,14 @@ public:
   Q_INVOKABLE QString validateGroupName(const QString&) const;
 
   Q_INVOKABLE QString        getObjectType() const { return metaObject()->className(); }
-  void                       eachObject(std::function<void(DynamicObject*)>) const;
-  void                       eachGroup(std::function<void(ObjectGroup*)>) const;
-  QVector<DynamicObject*>    findDynamicObjects(std::function<bool (DynamicObject&)> compare) const;
-  QSet<DynamicObject*>       findDynamicObjectSet(std::function<bool (DynamicObject&)> compare) const;
+  void                       eachObject(const std::function<void(DynamicObject*)>&) const;
+  void                       eachGroup(const std::function<void(ObjectGroup*)>&) const;
+  QVector<DynamicObject*>    findDynamicObjects(const std::function<bool (DynamicObject&)>& compare) const;
+  QSet<DynamicObject*>       findDynamicObjectSet(const std::function<bool (DynamicObject&)>& compare) const;
   QVector<DynamicObject*>    allDynamicObjects() const;
   QList<ObjectGroup*>        allObjectGroups() const;
   void                       collectObjects(QVector<DynamicObject*>&) const;
-  void                       collectObjects(std::function<bool (DynamicObject&)> compare, QVector<DynamicObject*>&) const;
+  void                       collectObjects(const std::function<bool (DynamicObject&)>& compare, QVector<DynamicObject*>&) const;
   DynamicObject*             findObject(std::function<bool (DynamicObject&)> compare) const;
   Q_INVOKABLE DynamicObject* findObject(const QString& path) const { return find<DynamicObject>(path, &ObjectGroup::getObjectByName); }
   Q_INVOKABLE QJSValue       find(QJSValue filter) const;
@@ -80,6 +80,8 @@ signals:
   void parentChanged();
 
 private:
+  void appendAllObjects(QVector<DynamicObject*>&) const;
+  void appendMatchingObjects(const std::function<bool (DynamicObject&)>&, QVector<DynamicObject*>&) const;
   void propagateFloorUpdate();
   void updatePosition();
   QQmlListProperty<ObjectGroup>   getQmlGroups()  { return QML_QLIST_CONSTRUCTOR(ObjectGroup,   groups);  }
