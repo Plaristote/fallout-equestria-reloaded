@@ -504,6 +504,13 @@ void Game::onDiplomacyUpdate(const QStringList& factions, bool enemy)
   }
 }
 
+QString Game::getDialogAmbiance(DynamicObject* npc)
+{
+  if (currentLevel)
+    return currentLevel->getDialogAmbianceFor(npc);
+  return "wasteland";
+}
+
 QJSValue Game::callScriptMethod(const QString& name, const QJSValueList& args)
 {
   return script && script->hasMethod(name) ? script->call(name, args) : QJSValue();

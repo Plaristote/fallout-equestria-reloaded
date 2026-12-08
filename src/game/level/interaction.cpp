@@ -149,6 +149,24 @@ void InteractionComponent::initializeDialog(DynamicObject* object, const QString
     qDebug() << "/!\\ Called level.initializeDialog with invalid parameters.";
 }
 
+QString InteractionComponent::getDialogAmbianceFor(DynamicObject* npc)
+{
+  if (npc)
+  {
+    QJSValue result;
+    QJSValueList params;
+    TileLayer* roof = getRoofFor(npc);
+
+    params << npc->asJSValue();
+    if (roof)
+      params << roof->getName();
+    result = scriptCall("dialogAmbiance", params);
+    if (result.isString())
+      return result.toString();
+  }
+  return "wasteland";
+}
+
 void InteractionComponent::initializeLooting(StorageObject* target)
 {
   Character* player = Game::get()->getPlayer();

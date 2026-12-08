@@ -31,6 +31,7 @@ public:
   Q_INVOKABLE void initializeDialog(Character* npc);
   Q_INVOKABLE void initializeDialog(DynamicObject* object, const QString& dialogName, const QString& state = "");
   Q_INVOKABLE void initializeLooting(StorageObject*);
+  Q_INVOKABLE QString getDialogAmbianceFor(DynamicObject*);
 
 signals:
   void interactionRequired(DynamicObject* target, QStringList options);

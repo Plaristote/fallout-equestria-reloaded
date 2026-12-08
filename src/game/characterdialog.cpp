@@ -52,6 +52,7 @@ bool CharacterDialog::load(const QString& name, Character* player, DynamicObject
     this->npc        = npc;
     translationGroup = "dialogs." + name;
     data.load(QJsonDocument::fromJson(file.readAll()).object());
+    ambiance         = Game::get()->getDialogAmbiance(npc);
     script = new ScriptController(path + ".mjs");
     if (npc->isCharacter())
       prepareDialogWithCharacter();

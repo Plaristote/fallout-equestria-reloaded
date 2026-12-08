@@ -62,6 +62,7 @@ public:
   void newPlayerParty(StatModel*);
 
   Q_INVOKABLE void appendToConsole(const QString&);
+  QString          getDialogAmbiance(DynamicObject* npc);
   Q_INVOKABLE void log(const QJSValue& options);
   GameLog* getMessageLog() const { return messageLog; }
   Q_INVOKABLE void switchToLevel(const QString& name, const QString& targetZone = "", QJSValue callback = QJSValue());
