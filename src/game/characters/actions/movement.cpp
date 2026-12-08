@@ -37,20 +37,7 @@ void MovementAction::update()
 
 int MovementAction::pathApCost(const QList<Point>& path) const
 {
-  int ap = 0;
-  auto lastFloor = static_cast<unsigned char>(character->getCurrentFloor());
-
-  for (const Point& point : path)
-  {
-    auto* grid     = LevelTask::get()->getFloorGrid(point.z);
-    auto* gridCase = grid ? grid->getGridCase(point) : nullptr;
-
-    if (gridCase && Pushing::isOccupiedByOther(*gridCase, character))
-      ap += Pushing::ApCost;
-    ap += (point.z == lastFloor ? 1 : 3);
-    lastFloor = point.z;
-  }
-  return ap;
+  return LevelTask::get()->getPathfinder().actionPointCost(character->getPoint(), path, character);
 }
 
 int MovementAction::getApCost() const
@@ -65,20 +52,7 @@ bool MovementAction::canMakeNextMovement() const
     auto*  level = LevelTask::get();
 
     if (level->isInCombat(character))
-    {
-      Point  nextPosition = character->rcurrentPath().front();
-      auto*  grid         = level->getFloorGrid(character->getCurrentFloor());
-      auto*  currentCase  = grid->getGridCase(character->getPoint());
-      int    ap = 1;
-
-      auto*  nextCase     = grid->getGridCase(nextPosition);
-
-      if (currentCase->position.z != nextPosition.z)
-        ap = 3;
-      if (nextCase && Pushing::isOccupiedByOther(*nextCase, character))
-        ap += Pushing::ApCost;
-      return character->getActionPoints() >= ap;
-    }
+      return character->getActionPoints() >= pathApCost({character->getCurrentPath().first()});
     return true;
   }
   return false;
@@ -94,17 +68,19 @@ void MovementAction::triggerNextMovement()
     auto*  currentCase  = grid->getGridCase(character->getPoint());
     auto*  nextCase     = grid->getGridCase(nextPosition);
     auto*  connection   = currentCase ? currentCase->connectionWith(nextCase) : nullptr;
-    int    ap           = 1;
 
     const bool isFree = nextCase && (!nextCase->occupied || nextCase->occupant == character);
 
     if (connection && nextCase && (isFree || Pushing::canPush(character, *nextCase, currentCase->position)))
     {
-      if (currentCase->position.z != nextPosition.z)
-        ap = 3;
-      if (isFree
-          ? connection->goThrough(character) && character->useActionPoints(ap, "movement")
-          : pushThrough(*connection, *nextCase, ap))
+      const int moveCost = connection->getMovementCost();
+      const int stepCost = connection->getCost() + (isFree ? 0 : Pushing::ApCost);
+
+      // Do not open a door or shove anyone without enough action points to complete the step
+      if ((!level->isInCombat(character) || character->getActionPoints() >= stepCost)
+          && (isFree
+              ? connection->goThrough(character) && character->useActionPoints(moveCost, "movement")
+              : pushThrough(*connection, *nextCase, moveCost)))
         character->moveTo(nextPosition);
       else
         state = Interrupted;
@@ -129,9 +105,6 @@ bool MovementAction::pushThrough(LevelGrid::CaseConnection& connection, LevelGri
   auto* level  = LevelTask::get();
   auto* target = static_cast<Character*>(nextCase.occupant);
 
-  // Do not start pushing without enough action points to also take the case
-  if (level->isInCombat(character) && character->getActionPoints() < Pushing::ApCost + qMax(moveApCost, connection.getCost()))
-    return false;
   if (!connection.goThrough(character) || !character->useActionPoints(Pushing::ApCost, "push"))
     return false;
   pushFailed = true;

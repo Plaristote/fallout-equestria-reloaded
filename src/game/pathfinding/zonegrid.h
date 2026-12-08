@@ -17,7 +17,8 @@ public:
   bool findPath(Point from, const QVector<Point> &to, QList<Point> &path, CharacterMovement *character, bool quickMode = false);
   void connectCases(Point, Point);
   void disconnectCases(Point, Point);
-  int actionPointCost(Point, Point);
+  QVector<int> actionPointCosts(Point from, const QList<Point>& path, const CharacterMovement*);
+  int actionPointCost(Point from, const QList<Point>& path, const CharacterMovement*);
 
   LevelGrid::CaseContent* getGridCase(Point);
   PathZone*               getPathZone(Point);

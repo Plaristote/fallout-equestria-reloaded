@@ -1,4 +1,6 @@
 #include "zonegrid.h"
+#include "pushing.h"
+#include <QSet>
 #include "candidatesolution.h"
 #include "tilemap/tilemap.h"
 
@@ -77,10 +79,41 @@ bool ZoneGrid::findPath(Point from, Point to, QList<Point>& path, CharacterMovem
   return findPath(from, QVector<Point>{to}, path, character);
 }
 
-int ZoneGrid::actionPointCost(Point a, Point b)
+QVector<int> ZoneGrid::actionPointCosts(Point from, const QList<Point>& path, const CharacterMovement* actor)
 {
-  const auto* caseA = getGridCase(a);
-  const auto* caseB = getGridCase(b);
+  QVector<int>      costs;
+  QSet<const void*> openedDoors;
+  const auto*       current = getGridCase(from);
+  int               total = 0;
 
-  return caseA->apCostTo(caseB);
+  costs.reserve(path.size());
+  for (const Point& point : path)
+  {
+    const auto* next       = getGridCase(point);
+    const auto* connection = current && next ? current->connectionWith(next) : nullptr;
+
+    if (connection)
+    {
+      total += connection->getMovementCost();
+      if (connection->getDoorCost() > 0 && !openedDoors.contains(connection->doorway))
+      {
+        total += connection->getDoorCost();
+        openedDoors.insert(connection->doorway);
+      }
+    }
+    else
+      total += 1;
+    if (next && Pushing::isOccupiedByOther(*next, actor))
+      total += Pushing::ApCost;
+    costs.push_back(total);
+    current = next;
+  }
+  return costs;
+}
+
+int ZoneGrid::actionPointCost(Point from, const QList<Point>& path, const CharacterMovement* actor)
+{
+  const auto costs = actionPointCosts(from, path, actor);
+
+  return costs.isEmpty() ? 0 : costs.last();
 }

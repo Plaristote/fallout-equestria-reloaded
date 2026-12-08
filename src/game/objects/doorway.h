@@ -16,6 +16,8 @@ class Doorway : public DynamicObject
   Q_PROPERTY(QString closeSound  MEMBER closeSound  NOTIFY soundChanged);
   Q_PROPERTY(QString lockedSound MEMBER lockedSound NOTIFY soundChanged);
 public:
+  static constexpr int OpeningApCost = 2;
+
   Doorway(QObject* parent = nullptr);
 
   void save(QJsonObject&) const override;

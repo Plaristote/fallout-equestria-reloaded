@@ -48,7 +48,7 @@ public:
     bool  operator==(const CaseContent& other) const { return position == other.position; }
     bool  operator==(const CaseContent* other) const { return position == other->position; }
     bool  operator< (const CaseContent& other) const { return position < other.position; }
-    float GetCost(const CaseContent&, const Actor*) const { return 1.f; }
+    float GetCost(const CaseContent&, const Actor*) const;
     float GoalDistanceEstimate(const CaseContent&) const;
     AstarPathfinding<CaseContent>::Successors GetSuccessors(const CaseContent* parent, Actor*) const;
 
@@ -56,7 +56,6 @@ public:
     void disconnectFrom(CaseContent*);
     void clearConnections();
     CaseConnection* connectionWith(const CaseContent*) const;
-    int apCostTo(const CaseContent*) const;
   };
 
   struct CaseConnection
@@ -64,6 +63,8 @@ public:
     void connect(CaseContent*, CaseContent*);
     void disconnect();
     bool operator==(const CaseContent* value) const { return pair.first == value || pair.second == value; }
+    int getMovementCost() const;
+    int getDoorCost() const;
     int getCost() const;
     bool canGoThrough(CharacterMovement* character);
     bool goThrough(CharacterMovement* character);

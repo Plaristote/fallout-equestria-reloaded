@@ -195,7 +195,7 @@ bool Doorway::tryToOpen(Character& character)
   auto* game  = Game::get();
   auto* level = game->getLevel();
 
-  character.useActionPoints(2, "door");
+  character.useActionPoints(OpeningApCost, "door");
   if (locked)
   {
     if (&character == level->getPlayer() || !character.getInventory()->count(keyName))

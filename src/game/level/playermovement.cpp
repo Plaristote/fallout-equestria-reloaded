@@ -1,5 +1,4 @@
 #include "playermovement.h"
-#include "game/pathfinding/pushing.h"
 #include "game.h"
 #include "game/characters/actionqueue.h"
 #include "i18n.h"
@@ -59,7 +58,6 @@ QJSValue PlayerMovementComponent::previewPathTo(int x, int y)
   auto& grid = getPathfinder();
   QList<Point> path;
   Point target{x, y, static_cast<unsigned char>(getCurrentFloor())};
-  Point lastPosition = getPlayer()->getPoint();
   auto& scriptEngine = *qmlJsEngine;
   QJSValue positions = scriptEngine.newArray();
   QJSValue costs     = scriptEngine.newArray();
@@ -67,27 +65,20 @@ QJSValue PlayerMovementComponent::previewPathTo(int x, int y)
   QJSValue push      = positions.property("push");
   auto* player = getPlayer();
   int actionPoints = player ? player->getActionPoints() : 0;
-  int totalCost = 0;
 
   if (actionPoints > 0 && grid.findPath(getPlayer()->getPoint(), target, path, player))
   {
-    for (const auto& point : std::as_const(path))
-    {
-      int cost = grid.actionPointCost(lastPosition, point);
-      auto* gridCase = grid.getGridCase(point);
+    const QVector<int> totalCosts = grid.actionPointCosts(player->getPoint(), path, player);
 
-      if (gridCase && Pushing::isOccupiedByOther(*gridCase, player))
-        cost += Pushing::ApCost;
+    for (qsizetype i = 0 ; i < path.size() && totalCosts[i] <= actionPoints ; ++i)
+    {
+      const Point& point = path[i];
       QJSValue position = scriptEngine.newObject();
 
-      totalCost += cost;
-      if (totalCost > actionPoints)
-        break ;
       position.setProperty("x", point.x);
       position.setProperty("y", point.y);
       push.callWithInstance(positions, QJSValueList() << position);
-      push.callWithInstance(costs, QJSValueList() << totalCost);
-      lastPosition = point;
+      push.callWithInstance(costs, QJSValueList() << totalCosts[i]);
     }
   }
   result.setProperty("positions", positions);

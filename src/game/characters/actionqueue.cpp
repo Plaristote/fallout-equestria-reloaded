@@ -170,7 +170,7 @@ int ActionQueue::getMovementApCost(Point target) const
   if (from == target)
     return 0;
   if (grid.findPath(from, target, path, character))
-    return path.size();
+    return grid.actionPointCost(from, path, character);
   return -1;
 }
 

@@ -42,13 +42,6 @@ LevelGrid::CaseConnection* LevelGrid::CaseContent::connectionWith(const CaseCont
   return nullptr;
 }
 
-int LevelGrid::CaseContent::apCostTo(const CaseContent* other) const
-{
-  auto* connection = connectionWith(other);
-
-  return other ? connection->getCost() : 0;
-}
-
 void LevelGrid::CaseContent::connectWith(CaseContent* other)
 {
   if (other)
@@ -104,11 +97,19 @@ void LevelGrid::CaseConnection::disconnect()
 
 int LevelGrid::CaseConnection::getCost() const
 {
-  if (doorway && !doorway->property("opened").toBool())
-    return 3;
-  if (pair.first->position.z != pair.second->position.z)
-    return 3;
-  return 1;
+  return getMovementCost() + getDoorCost();
+}
+
+inline int LevelGrid::CaseConnection::getMovementCost() const
+{
+  return pair.first->position.z != pair.second->position.z ? 3 : 1;
+}
+
+inline int LevelGrid::CaseConnection::getDoorCost() const
+{
+  if (doorway && !doorway->property("opened").toBool() && !doorway->property("destroyed").toBool())
+    return Doorway::OpeningApCost;
+  return 0;
 }
 
 bool LevelGrid::CaseConnection::canGoThrough(CharacterMovement* character)
@@ -139,6 +140,11 @@ AstarPathfinding<LevelGrid::CaseContent>::Successors LevelGrid::CaseContent::Get
       results.push_back(node);
   }
   return results;
+}
+
+float LevelGrid::CaseContent::GetCost(const CaseContent& next, const Actor* actor) const
+{
+  return Pushing::isOccupiedByOther(next, actor) ? 1.f + Pushing::ApCost : 1.f;
 }
 
 float LevelGrid::CaseContent::GoalDistanceEstimate(const CaseContent& other) const
