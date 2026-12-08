@@ -97,11 +97,9 @@ void LevelGrid::unregisterZone(TileZone* zone)
 
 LevelGrid::CaseContent* LevelGrid::getGridCase(int x, int y)
 {
-  int position = y * size.width() + x;
-
-  if (position >= grid.count() || position < 0)
+  if (!contains(x, y))
     return nullptr;
-  return &(grid[position]);
+  return &(grid[y * size.width() + x]);
 }
 
 LevelGrid* getFloorGrid(unsigned char floor);
@@ -131,21 +129,18 @@ QVector<TileZone*> LevelGrid::getZonesAt(QPoint position)
 
 bool LevelGrid::isOccupied(int x, int y) const
 {
-  int index = y * size.width() + x;
-
-  if (index >= grid.count() || index < 0)
+  if (!contains(x, y))
     return true;
-  return grid.at(index).isBlocked();
+  return grid.at(y * size.width() + x).isBlocked();
 }
 
 int LevelGrid::getCaseFlags(int x, int y) const
 {
-  int index = y * size.width() + x;
   int flag = 0;
 
-  if (index >= grid.count() || index < 0)
+  if (!contains(x, y))
     return BlockCase;
-  const CaseContent& gridCase = grid.at(index);
+  const CaseContent& gridCase = grid.at(y * size.width() + x);
 
   if (gridCase.block)
     flag += BlockCase;
@@ -158,13 +153,9 @@ int LevelGrid::getCaseFlags(int x, int y) const
 
 int LevelGrid::getCoverValue(int x, int y) const
 {
-  int position = y * size.width() + x;
-  const CaseContent* gridCase;
-
-  if (position >= grid.count() || position < 0)
+  if (!contains(x, y))
     return 0;
-  gridCase = &(grid[position]);
-  return gridCase->cover;
+  return grid.at(y * size.width() + x).cover;
 }
 
 void LevelGrid::setCaseOccupant(CaseContent& _case, DynamicObject* occupant)

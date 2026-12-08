@@ -1,6 +1,7 @@
 #include "zonegrid.h"
 #include "candidatesolution.h"
 #include "caselocker.h"
+#include "dooraccesscache.h"
 #include "tilemap/tilemap.h"
 #ifdef PATHFINDING_DEBUG
 # define PATHDEBUG(message) qDebug() << message;
@@ -123,6 +124,7 @@ bool ZoneGrid::findPath(Point from, const QVector<Point> &to, QList<Point> &path
   CandidateSolutions::const_iterator candidate;
   CaseSorter                         heuristic = std::bind(&sortCasesByProximity, *targetCase, std::placeholders::_1, std::placeholders::_2);
   CaseLocker                         caseLock(fromCase);
+  DoorAccessCache                    doorCache;
 
   PATHDEBUG(character << "findPath" << candidates.length())
   while ((candidate = candidates.nextCandidate()) != candidates.end())

@@ -1,6 +1,7 @@
 #include "levelgrid.h"
 #include "tilemap/tilezone.h"
 #include "../objects/doorway.h"
+#include "dooraccesscache.h"
 #include <cmath>
 
 bool LevelGrid::CaseContent::isBlocked() const
@@ -112,7 +113,7 @@ int LevelGrid::CaseConnection::getCost() const
 bool LevelGrid::CaseConnection::canGoThrough(CharacterMovement* character)
 {
   if (doorway)
-    return doorway->canGoThrough(reinterpret_cast<Character*>(character));
+    return DoorAccessCache::canGoThrough(doorway, reinterpret_cast<Character*>(character));
   return true;
 }
 

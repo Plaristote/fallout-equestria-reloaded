@@ -110,6 +110,7 @@ public:
 
 private:
   static void setCaseOccupant(CaseContent&, DynamicObject*);
+  bool contains(int x, int y) const { return x >= 0 && y >= 0 && x < size.width() && y < size.height(); }
   void updateObjectVisibility(DynamicObject* object);
   void updateZoneCases(TileZone*);
   void setZoneCases(TileZone*, QVector<QPoint>);
