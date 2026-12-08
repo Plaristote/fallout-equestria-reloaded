@@ -26,10 +26,10 @@ void SaveComponent::load(const QString& levelName, DataEngine* dataEngine)
   levelData["init"]   = true; // Delay level initialization
   qDebug() << "LevelTask::load" << levelName;
   persistent = levelData["persistent"].toBool(true);
+  taskRunner->load(levelData["tasks"].toObject());
   ParentType::load(levelData);
   registerAllDynamicObjects();
   taskRunner->setScriptController(script);
-  taskRunner->load(levelData["tasks"].toObject());
   if (!lastUpdate.isUndefined() && !lastUpdate.isNull())
     passElapsedTime(lastUpdate.toInt());
   else

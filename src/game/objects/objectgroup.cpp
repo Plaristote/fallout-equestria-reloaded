@@ -49,12 +49,12 @@ void ObjectGroup::load(const QJsonObject& data)
   const QJsonArray groupsData  = data["groups"].toArray();
   const QJsonArray objectsData = data["objects"].toArray();
 
+  taskRunner->load(data["tasks"].toObject());
   ParentType::load(data);
   name = data["name"].toString();
   offset.setX(data["ox"].toInt(0));
   offset.setY(data["oy"].toInt(0));
   taskRunner->setScriptController(script);
-  taskRunner->load(data["tasks"].toObject());
   for (const QJsonValue& groupData : groupsData)
   {
     ObjectGroup* childGroup = new ObjectGroup(this);
