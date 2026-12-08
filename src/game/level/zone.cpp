@@ -193,6 +193,15 @@ bool ZoneComponent::isInsideZone(const TileZone* zone, const DynamicObject* obje
       && zone->getAbsolutePositions().indexOf(object->getPosition()) >= 0;
 }
 
+QVector<DynamicObject*> ZoneComponent::findZoneOccupants(const TileZone& zone) const
+{
+  return findDynamicObjects([&zone](const DynamicObject& object)
+  {
+    const QPoint position = object.getPosition();
+    return zone.isInside(position.x(), position.y(), object.getCurrentFloor());
+  });
+}
+
 QJSValue ZoneComponent::getZoneOccupants(const TileZone* zone) const
 {
   auto*    game = Game::get();
@@ -201,15 +210,10 @@ QJSValue ZoneComponent::getZoneOccupants(const TileZone* zone) const
 
   if (zone)
   {
-    for (QPoint position : zone->getPositions())
-    {
-      QJSValue concat, objectArray;
+    QJSValue push = result.property("push");
 
-      position   += zone->getOffset();
-      concat      = result.property("concat");
-      objectArray = game->getLevel()->getDynamicObjectsAt(position.x(), position.y(), zone->getFloor());
-      result      = concat.callWithInstance(result, QJSValueList() << objectArray);
-    }
+    for (DynamicObject* object : findZoneOccupants(*zone))
+      push.callWithInstance(result, QJSValueList() << object->asJSValue());
   }
   return result;
 }
