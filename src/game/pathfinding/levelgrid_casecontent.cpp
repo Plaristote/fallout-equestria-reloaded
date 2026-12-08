@@ -100,12 +100,12 @@ int LevelGrid::CaseConnection::getCost() const
   return getMovementCost() + getDoorCost();
 }
 
-inline int LevelGrid::CaseConnection::getMovementCost() const
+int LevelGrid::CaseConnection::getMovementCost() const
 {
   return pair.first->position.z != pair.second->position.z ? 3 : 1;
 }
 
-inline int LevelGrid::CaseConnection::getDoorCost() const
+int LevelGrid::CaseConnection::getDoorCost() const
 {
   if (doorway && !doorway->property("opened").toBool() && !doorway->property("destroyed").toBool())
     return Doorway::OpeningApCost;
