@@ -80,11 +80,10 @@ static bool findZonePathToZone(
 {
   ZonePathfinder            astar(character);
   ZonePathfinder::Solution* solution;
-  unsigned short            iterationCount = 0;
 
   PATHDEBUG("-> AStar looking for path between" << fromZone->rect << "and" << toZone->rect)
   astar.SetStartAndGoalStates(*fromZone, {*toZone});
-  while (astar.SearchStep() == ZonePathfinder::Searching && iterationCount < 250);
+  while (astar.SearchStep() == ZonePathfinder::Searching);
   solution = astar.GetBestSolution();
   if (solution)
   {

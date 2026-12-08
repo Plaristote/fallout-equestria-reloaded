@@ -142,7 +142,7 @@ float LevelGrid::CaseContent::GoalDistanceEstimate(const CaseContent& other) con
 {
   int distX = position.x - other.position.x;
   int distY = position.y - other.position.y;
-  int distFloor = std::abs(position.z - other.position.x);
+  int distFloor = std::abs(position.z - other.position.z);
 
   return std::sqrt(static_cast<float>(distX * distX + distY * distY)) + static_cast<float>(distFloor * 10);
 }

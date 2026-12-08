@@ -7,7 +7,7 @@ float PathZone::GoalDistanceEstimate(const PathZone& other)
   Point otherPosition(other);
   int distX = position.x - otherPosition.x;
   int distY = position.y - otherPosition.y;
-  int distFloor = std::abs(position.z - otherPosition.x);
+  int distFloor = std::abs(position.z - otherPosition.z);
 
   return std::sqrt(static_cast<float>(distX * distX + distY * distY)) + static_cast<float>(distFloor * 10);
 }

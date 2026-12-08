@@ -212,6 +212,7 @@ public:
           StoreSecondarySolution(node);
           if (_acceptAnyCandidate)
           {
+            _closedList.push_back(node); // so that FreeAllNodes releases it
             CancelSearch();
             return _state;
           }
