@@ -1,6 +1,6 @@
 #include "statmodel.h"
 #include "plugin.h"
-#include "game.h"
+#include "../game/scriptcontroller.h"
 
 CmapPlugin::CmapPlugin()
 {
@@ -9,39 +9,50 @@ CmapPlugin::CmapPlugin()
 
 void CmapPlugin::toogle(StatModel* model, bool value) const
 {
-  Game* game = Game::get();
   QJSValueList args;
   QJSValue callback = script.property("onToggled");
 
-  args << game->getScriptEngine().newQObject(model) << value;
+  args << model->asJSValue() << value;
   if (callback.isCallable())
-    game->scriptCall(callback, args, "CmapPlugin::onToggled");
+    ScriptController::callFunction(callback, args);
 }
 
 int CmapPlugin::modifyBaseStatistic(StatModel* model, const QString &attribute, int baseValue) const
 {
-  Game* game = Game::get();
   QJSValueList args;
   QJSValue callback = script.property("modifyBaseStatistic");
 
   if (callback.isCallable())
   {
-    args << game->getScriptEngine().newQObject(model) << attribute << baseValue;
-    return game->scriptCall(callback, args, "CmapPlugin::modifyBaseValueFor").toInt();
+    args << model->asJSValue() << attribute << baseValue;
+    return ScriptController::callFunction(callback, args).toInt();
   }
   return baseValue;
 }
 
 int CmapPlugin::modifyBaseSkill(StatModel *model, const QString &attribute, int baseValue) const
 {
-  Game* game = Game::get();
   QJSValueList args;
   QJSValue callback = script.property("modifyBaseSkill");
 
   if (callback.isCallable())
   {
-    args << game->getScriptEngine().newQObject(model) << attribute << baseValue;
-    return game->scriptCall(callback, args, "CmapPlugin::modifyBaseValueFor").toInt();
+    args << model->asJSValue() << attribute << baseValue;
+    return ScriptController::callFunction(callback, args).toInt();
   }
   return baseValue;
+}
+
+int CmapPlugin::modifyExperience(StatModel* model, int experience) const
+{
+  QJSValue callback = script.property("modifyExperience");
+
+  if (callback.isCallable())
+  {
+    QJSValueList args;
+
+    args << model->asJSValue() << experience;
+    return ScriptController::callFunction(callback, args).toInt();
+  }
+  return experience;
 }

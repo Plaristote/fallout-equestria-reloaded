@@ -85,7 +85,6 @@ public:
   BalancedDiceRoller* getDices() const { return dices; }
   QJSEngine& getScriptEngine() { return scriptEngine; }
   QJSValue loadScript(const QString& path);
-  QJSValue scriptCall(QJSValue callable, const QJSValueList& args, const QString& scriptName);
   QJSValue eval(const QString& command);
   Q_INVOKABLE QJSValue getScriptObject() const { return script->getObject(); }
   QJSValue callScriptMethod(const QString& name, const QJSValueList& args = QJSValueList());

@@ -7,8 +7,10 @@
 # include "utils/orderedmap.h"
 # include <QJsonDocument>
 # include <QJsonObject>
+# include <QJSValue>
 
 class Race;
+class CmapPlugin;
 
 struct SkillData
 {
@@ -185,6 +187,8 @@ public:
   Q_INVOKABLE void cancelChanges();
 
   const Race* getRaceController() const;
+  QList<const CmapPlugin*> getPlugins() const;
+  QJSValue asJSValue();
 
 #define STAT_METHODS(statName) \
   int get_##statName() const { return data.statName + modifiers.statName; } \
@@ -280,6 +284,7 @@ signals:
 private slots:
   void updateLevel();
   void updateBaseValues();
+  int  modifyExperience(int xp);
 
 private:
   QString name, faction;
@@ -308,6 +313,8 @@ private:
   QString     spriteTheme, faceTheme, hairTheme;
   QColor      faceColor, eyeColor, hairColor;
   QStringList faceAccessories;
+
+  QJSValue    jsValue;
 };
 
 #endif // STATMODEL_H

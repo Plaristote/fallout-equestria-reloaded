@@ -516,12 +516,6 @@ QJSValue Game::callScriptMethod(const QString& name, const QJSValueList& args)
   return script && script->hasMethod(name) ? script->call(name, args) : QJSValue();
 }
 
-// TODO replace  with scriptcontroller::callvunction
-QJSValue Game::scriptCall(QJSValue callable, const QJSValueList& args, const QString&)
-{
-  return ScriptController::callFunction(callable, args);
-}
-
 void Game::appendToConsole(const QString& message)
 {
   messageLog->addText(message);

@@ -1,6 +1,7 @@
 #include "spellaction.h"
-#include "game.h"
 #include "i18n.h"
+#include "../../leveltask.h"
+#include "../../scriptcontroller.h"
 
 void SpellAction::lookAtTarget()
 {
@@ -61,8 +62,8 @@ void SpellAction::performAction()
     break ;
   case NoTarget:
     break ;
-  }
-  success = Game::get()->scriptCall(callback, params, "SpellAction::performAction").toBool();
+  } 
+  success = ScriptController::callFunction(callback, params).toBool();
   character->useActionPoints(getApCost(), "spellcasting");
   state = success ? Done : Interrupted;
 }

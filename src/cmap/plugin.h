@@ -13,6 +13,7 @@ public:
   void toogle(StatModel*, bool) const;
   int modifyBaseStatistic(StatModel*, const QString& attribute, int baseValue) const;
   int modifyBaseSkill(StatModel*, const QString& attribute, int baseValue) const;
+  int modifyExperience(StatModel*, int experience) const;
 
   QString  name;
   QJSValue script;

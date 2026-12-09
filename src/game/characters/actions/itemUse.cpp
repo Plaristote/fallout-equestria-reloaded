@@ -1,6 +1,6 @@
 #include "itemUse.h"
 #include "game/animationSequence/objectanimationpart.h"
-#include "game.h"
+#include "game/scriptcontroller.h"
 #include "i18n.h"
 #include <QDebug>
 
@@ -86,7 +86,7 @@ void ItemAction::performAction()
   bool success;
 
   if (callback.isCallable())
-    success = Game::get()->scriptCall(callback, QJSValueList(), "ItemAction::performAction").toBool();
+    success = ScriptController::callFunction(callback, QJSValueList()).toBool();
   else
   {
     QJSValueList args;
@@ -94,7 +94,7 @@ void ItemAction::performAction()
     if (target)
       args << target->asJSValue();
     callback = getDefaultCallback();
-    success = Game::get()->scriptCall(callback, args, "ItemAction::performAction").toBool();
+    success = ScriptController::callFunction(callback, args).toBool();
   }
   state = success ? Done : Interrupted;
 }

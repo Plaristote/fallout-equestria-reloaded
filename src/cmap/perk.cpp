@@ -1,5 +1,5 @@
 #include "perk.h"
-#include "game.h"
+#include "../game/scriptcontroller.h"
 #include "pluginloader.h"
 #include "statmodel.h"
 
@@ -13,7 +13,6 @@ void Perk::initialize()
 
 QStringList Perk::getAvailablePerks(StatModel* statistics)
 {
-  Game* game = Game::get();
   QStringList results;
 
   for (auto it = perks.begin() ; it != perks.end() ; ++it)
@@ -22,11 +21,7 @@ QStringList Perk::getAvailablePerks(StatModel* statistics)
     bool available = true;
 
     if (callback.isCallable())
-    {
-      auto& scriptEngine = game->getScriptEngine();
-
-      available = game->scriptCall(callback, QJSValueList() << scriptEngine.newQObject(statistics), "Perk::isAvailableFor").toBool();
-    }
+      available = ScriptController::callFunction(callback, QJSValueList() << statistics->asJSValue()).toBool();
     if (available)
       results << it->name;
   }

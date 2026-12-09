@@ -1,4 +1,5 @@
 #include "gamemanager.h"
+#include "game/scriptcontroller.h"
 #include "i18n.h"
 #include <QDir>
 #include <QStandardPaths>
@@ -64,7 +65,7 @@ void GameManager::launchNewGame()
   initializeScript   = currentGame->loadScript(SCRIPTS_PATH + "initialize.mjs");
   initializeFunction = initializeScript.property("initialize");
   if (initializeFunction.isCallable())
-    currentGame->scriptCall(initializeFunction, QJSValueList(), "initialize.mjs");
+    ScriptController::callFunction(initializeFunction, QJSValueList());
   else
     qDebug() << "Missing initialize function in scripts/initialize.mjs";
 }

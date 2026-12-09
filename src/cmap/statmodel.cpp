@@ -45,6 +45,13 @@ StatModel::StatModel(QObject *parent) : QObject(parent)
   connect(this, &StatModel::nameChanged,    this, &StatModel::acceptableChanged);
 }
 
+QJSValue StatModel::asJSValue()
+{
+  if (jsValue.isUndefined())
+    jsValue = Game::get()->getScriptEngine().newQObject(this);
+  return jsValue;
+}
+
 float StatModel::hpPercentage() const
 {
   float maxHp = static_cast<float>(get_maxHitPoints());
@@ -109,8 +116,38 @@ void StatModel::addKill(const QString &race, unsigned int amount)
     kills.insert(race, amount);
 }
 
+QList<const CmapPlugin*> StatModel::getPlugins() const
+{
+  QList<const CmapPlugin*> list;
+  const auto* raceController = getRaceController();
+
+  if (raceController)
+    list << raceController;
+  for (const auto& trait : Trait::getTraits())
+  {
+    if (traits.contains(trait.name))
+      list << &trait;
+  }
+  for (const auto& perk : Perk::getPerks())
+  {
+    if (perks.contains(perk.name))
+      list << &perk;
+  }
+  return list;
+}
+
+int StatModel::modifyExperience(int xp)
+{
+  int bonus = 0;
+
+  for (const CmapPlugin* plugin : getPlugins())
+    bonus += plugin->modifyExperience(this, xp);
+  return xp + bonus;
+}
+
 void StatModel::addExperience(int xp)
 {
+  xp = modifyExperience(xp);
   while (experience + xp >= getXpNextLevel())
   {
     xp -= getXpNextLevel() - experience;
