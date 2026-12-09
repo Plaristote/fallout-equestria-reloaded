@@ -49,7 +49,8 @@ public:
   const QList<FloorLayer*>& getFloors() const { return floors; }
   const QList<TileZone*>& getPathfindindingZones() const { return pathfindindingZones; }
   Tileset* getTileset(const QString& name) const;
-  Q_INVOKABLE QPoint getPointFor(int x, int y) const;
+  Q_INVOKABLE QPoint     getPointFor(int x, int y) const;
+  Q_INVOKABLE TileLayer* getVisibleLightFor(int x, int y) const;
 
   Q_INVOKABLE TileLayer* getLayer(const QString& name);
   Q_INVOKABLE TileLayer* getRoofLayer(const QString& name);

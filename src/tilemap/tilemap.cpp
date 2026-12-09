@@ -356,6 +356,16 @@ QPoint TileMap::getPointFor(int x, int y) const
   );
 }
 
+TileLayer* TileMap::getVisibleLightFor(int x, int y) const
+{
+  for (TileLayer* light : getLights())
+  {
+    if (light && light->isVisible() && light->getTile(x, y))
+      return light;
+  }
+  return nullptr;
+}
+
 TileMask* TileMap::getMaskLayerFor(TileLayer* layer) const
 {
   if (!layer->getZoneName().isEmpty())

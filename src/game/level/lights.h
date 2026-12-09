@@ -11,9 +11,9 @@ class LightingComponent : public ZoneComponent
 public:
   explicit LightingComponent(QObject *parent = nullptr);
 
-  Q_INVOKABLE bool isLit(int x, int y) const { return isLit(QPoint(x, y)); }
-  bool isLit(QPoint position) const;
-  const QList<TileLayer*> &activeLights() const { return m_activeLights; }
+  Q_INVOKABLE bool         isLit(int x, int y, unsigned int floor = NULL_FLOOR) const;
+  bool                     isLit(QPoint position) const;
+  const QList<TileLayer*>& activeLights() const { return m_activeLights; }
 
 signals:
   void activeLightsChanged();

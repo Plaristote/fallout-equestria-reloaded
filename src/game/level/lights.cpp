@@ -11,6 +11,17 @@ bool LightingComponent::isLit(QPoint position) const
   return m_litTiles.contains(pack(position.x(), position.y()));
 }
 
+bool LightingComponent::isLit(int x, int y, unsigned int floor) const
+{
+  if (floor != NULL_FLOOR && floor != getCurrentFloor())
+  {
+    TileMap* tilemap = getTileMapAt(floor);
+
+    return tilemap && tilemap->getVisibleLightFor(x, y) != nullptr;
+  }
+  return isLit(QPoint(x, y));
+}
+
 void LightingComponent::onFloorChanged()
 {
   resubscribeToLights();
