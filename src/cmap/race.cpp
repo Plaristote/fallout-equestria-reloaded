@@ -86,6 +86,8 @@ static CharacterSpriteDescriptor spriteDescriptorFromObject(QJSValue value)
   descriptor.layered = true;
   descriptor.base = value.property("base").toString();
   descriptor.cloneOf = value.property("cloneOf").toString();
+  if (value.hasProperty("equipmentBase") && value.property("equipmentBase").isString())
+    descriptor.equipmentBase = value.property("equipmentBase").toString();
   if (value.hasProperty("staticBase"))
     descriptor.baseStaticColor = value.property("staticBase").toString();
   if (value.hasProperty("hair") && value.property("hair").isString())

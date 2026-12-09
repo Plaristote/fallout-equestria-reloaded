@@ -12,6 +12,7 @@ struct CharacterSpriteDescriptor
   bool    layered;
   QString cloneOf;
   QString base, baseStaticColor, hair, armor, overLayer;
+  QString equipmentBase; // whose armor and weapon layers are used (the base when empty)
   QStringList customLayers;
   QColor  bodyColor, hairColor;
 };

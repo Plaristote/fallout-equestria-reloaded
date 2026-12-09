@@ -438,14 +438,16 @@ static QList<SpriteLayer> characterSpriteLayers(const CharacterSpriteDescriptor&
     layers << SpriteLayer{resolveImagePath(path), path, tint, optional};
   };
 
+  const QString& equipmentBase = descriptor.equipmentBase.isEmpty() ? descriptor.base : descriptor.equipmentBase;
+
   add(root + descriptor.base + "-shadow.png", QColor(), true);
   add(root + descriptor.base + ".png", descriptor.bodyColor);
   if (!descriptor.baseStaticColor.isEmpty())
     add(root + descriptor.baseStaticColor + ".png");
   if (!descriptor.armor.isEmpty())
-    add(root + "armors/" + descriptor.base + '/' + descriptor.armor);
+    add(root + "armors/" + equipmentBase + '/' + descriptor.armor);
   for (const QString& layer : descriptor.customLayers)
-    add(root + descriptor.base + '/' + layer);
+    add(root + equipmentBase + '/' + layer);
   if (!descriptor.hair.isEmpty())
     add(root + "hairstyles/" + descriptor.hair + ".png", descriptor.hairColor);
   if (!descriptor.overLayer.isEmpty())
