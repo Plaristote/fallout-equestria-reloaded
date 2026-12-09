@@ -52,7 +52,7 @@ int CmapPlugin::modifyExperience(StatModel* model, int experience) const
     QJSValueList args;
 
     args << model->asJSValue() << experience;
-    return ScriptController::callFunction(callback, args).toInt();
+    return qRound(ScriptController::callFunction(callback, args).toNumber());
   }
   return experience;
 }

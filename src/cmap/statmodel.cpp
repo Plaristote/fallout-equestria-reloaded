@@ -141,7 +141,7 @@ int StatModel::modifyExperience(int xp)
   int bonus = 0;
 
   for (const CmapPlugin* plugin : getPlugins())
-    bonus += plugin->modifyExperience(this, xp);
+    bonus += plugin->modifyExperience(this, xp) - xp;
   return xp + bonus;
 }
 
