@@ -216,12 +216,16 @@ void CombatComponent::onCharacterDied(Character* character)
 
 void CombatComponent::initializeArmorClassBonus(Character* character)
 {
-  int armorClass;
+  int      armorClass;
+  int      bonus = character->getActionPoints();
+  QJSValue scripted = character->scriptCall("getEndTurnArmorClassBonus", QJSValueList() << bonus);
 
+  if (scripted.isNumber())
+    bonus = scripted.toInt();
   finalizeArmorClassBonus(character);
   armorClass = character->getStatistics()->get_armorClass();
-  armorClassBonuses.insert(character, character->getActionPoints());
-  character->getStatistics()->set_armorClass(armorClass + character->getActionPoints());
+  armorClassBonuses.insert(character, bonus);
+  character->getStatistics()->set_armorClass(armorClass + bonus);
 }
 
 void CombatComponent::finalizeArmorClassBonus(Character* character)
