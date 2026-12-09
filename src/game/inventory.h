@@ -81,6 +81,7 @@ private:
   QMap<QString, QString>        slotTypes;
   Character*                    user = nullptr;
   bool                          initialized = false;
+  bool                          loading = false;
 };
 
 #endif // INVENTORY_H

@@ -29,7 +29,7 @@ void Inventory::addItem(InventoryItem* item)
   emit totalWeightChanged();
   emit totalValueChanged();
   emit itemPicked(item);
-  if (user)
+  if (user && !(loading && initialized))
     item->scriptCall(initialized ? "onAddedToInventory" : "onInitializedInventory", QJSValueList() << user->asJSValue());
 }
 
@@ -476,6 +476,7 @@ void Inventory::load(const QJsonObject& data)
   QJsonObject slotsData = data["slots"].toObject();
 
   initialized = data["x"].toInt(0) == 1;
+  loading = true;
   for (auto itemDataValue : data["items"].toArray())
   {
     QJsonObject itemData = itemDataValue.toObject();
@@ -484,6 +485,7 @@ void Inventory::load(const QJsonObject& data)
     item->load(itemData);
     addItem(item);
   }
+  loading = false;
   for (auto it = slotsData.begin() ; it != slotsData.end() ; ++it)
   {
     QString        slotName = it.key();
