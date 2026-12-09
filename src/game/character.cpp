@@ -191,7 +191,10 @@ int Character::getInteractionDistance() const
 
 int Character::getSneakAbility() const
 {
-  return statistics ? statistics->get_sneak() : DetectableComponent::getSneakAbility();
+  int      ability = statistics ? statistics->get_sneak() : DetectableComponent::getSneakAbility();
+  QJSValue modified = scriptCall("modifySneakAbility", QJSValueList() << ability);
+
+  return modified.isNumber() ? modified.toInt() : ability;
 }
 
 void Character::moveAway(Character* target)
