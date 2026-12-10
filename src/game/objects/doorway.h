@@ -3,6 +3,8 @@
 
 # include "../dynamicobject.h"
 
+class LevelGrid;
+
 class Doorway : public DynamicObject
 {
   Q_OBJECT
@@ -50,10 +52,13 @@ public slots:
 private slots:
   void updateAccessPath();
   void updateAnimation();
+  void updateEdgeCover();
+  void clearEdgeCover();
 
 private:
   bool tryToOpen(Character&);
   void toggle();
+  void setCoverOnCase(LevelGrid*, QPoint, bool horizontal);
 
   bool      destroyed = false;
   bool      opened = false;
@@ -62,6 +67,10 @@ private:
   int       lockpickLevel;
   QString   openSound, closeSound, lockedSound;
   QVector<void*> tileConnections;
+  QPoint         edgeCase;
+  unsigned char  edgeFloor = 0;
+  bool           edgeHorizontal = false;
+  bool           hasEdgeCover = false;
 };
 
 #endif // DOORWAY_H

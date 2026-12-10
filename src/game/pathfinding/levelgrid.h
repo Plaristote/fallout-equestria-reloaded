@@ -34,6 +34,7 @@ public:
   {
     typedef CharacterMovement    Actor;
     char                         hcover = 0, vcover = 0, cover = 0;
+    char                         hdoor = 0, vdoor = 0; // door covers
     bool                         hwall = false, vwall = false, block = false;
     bool                         occupied = false;
     bool                         obstacle = false; // occupied by something which is not a character

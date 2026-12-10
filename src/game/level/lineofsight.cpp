@@ -51,6 +51,16 @@ static QPair<char, char> getCoverThroughCase(const LevelGrid::CaseContent* gridC
     cover = std::max(cover, gridCase->vcover);
     obstacleCount++;
   }
+  if (gridCase->hdoor > 0 && losIntersectsWithHWall(sightLine, caseRect))
+  {
+    cover = std::max(cover, gridCase->hdoor);
+    obstacleCount++;
+  }
+  if (gridCase->vdoor > 0 && losIntersectsWithVWall(sightLine, caseRect))
+  {
+    cover = std::max(cover, gridCase->vdoor);
+    obstacleCount++;
+  }
   if (!isFrom && !isTarget)
   {
     cover = std::max(cover, gridCase->cover);

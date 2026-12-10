@@ -45,7 +45,6 @@ struct LevelBlastWaveMedium : public BlastWave::Medium
     return nullptr;
   }
 
-  // The doorway writes its own cover on its case: it must not count as a case cover on top of the edge
   bool hasEdgeDoor(BlastWave::Cell cell) const
   {
     for (Doorway* door : doors)

@@ -9,6 +9,7 @@ Doorway::Doorway(QObject* parent) : DynamicObject(parent)
 {
   lockpickLevel = 1;
   connect(this, &Doorway::openedChanged, this, &Doorway::updateAccessPath);
+  connect(this, &GridObjectComponent::coverChanged, this, &Doorway::updateAccessPath);
   connect(this, &Doorway::openedChanged, this, &Doorway::updateAnimation);
   connect(this, &Doorway::openedChanged, this, [this]() { scriptCall("onToggle", QJSValueList() << opened); });
   connect(this, &DynamicObject::positionChanged,     this, &Doorway::updateTileConnections);
@@ -48,13 +49,12 @@ QVector<Point> Doorway::getInteractionPositions() const
 
 int Doorway::getCoverValue() const
 {
-  int base = DynamicObject::getCoverValue();
-
-  return opened ? base / 2 : base;
+  return opened ? 0 : DynamicObject::getCoverValue();
 }
 
 void Doorway::removeTileConnections()
 {
+  clearEdgeCover();
   for (void* caseContent : std::as_const(tileConnections))
     reinterpret_cast<LevelGrid::CaseConnection*>(caseContent)->doorway = nullptr;
   tileConnections.clear();
@@ -87,6 +87,7 @@ void Doorway::updateTileConnections()
   LevelGrid::CaseContent*      doorwayCase = grid ? grid->getGridCase(origin) : nullptr;
 
   removeTileConnections();
+  updateEdgeCover();
   if (!grid)
   {
     qDebug() << "GameObject `" << getPath() << "` has an invalid floor property";
@@ -110,13 +111,67 @@ void Doorway::updateAccessPath()
   if (hasControlZone())
     toggleZoneBlocked(!opened);
   else
-  {
-    LevelGrid*              grid = LevelTask::get()->getFloorGrid(getCurrentFloor());
-    LevelGrid::CaseContent* doorwayCase = grid ? grid->getGridCase(getPosition()) : nullptr;
+    updateEdgeCover();
+}
 
-    if (doorwayCase)
-      doorwayCase->cover = static_cast<char>(getCoverValue());
+void Doorway::updateEdgeCover()
+{
+  auto* level = LevelTask::get();
+  LevelGrid* grid = level ? level->getFloorGrid(getCurrentFloor()) : nullptr;
+  QPoint     position = getPosition();
+  bool       horizontal = true;
+
+  clearEdgeCover();
+  if (grid && hasControlZone())
+  {
+    switch (getOrientation())
+    {
+    case BottomDir:
+      break ;
+    case UpperDir:
+      position.ry() -= 1;
+      break ;
+    case RightDir:
+      horizontal = false;
+      break ;
+    case LeftDir:
+      position.rx() -= 1;
+      horizontal = false;
+      break ;
+    default:
+      return ;
+    }
+    setCoverOnCase(grid, position, horizontal);
   }
+}
+
+void Doorway::setCoverOnCase(LevelGrid* grid, QPoint position, bool horizontal)
+{
+  LevelGrid::CaseContent* gridCase = grid->getGridCase(position);
+  char coverValue = static_cast<char>(getCoverValue());
+
+  if (gridCase)
+  {
+    if (horizontal)
+      gridCase->hdoor = coverValue;
+    else
+      gridCase->vdoor = coverValue;
+    edgeCase       = position;
+    edgeFloor      = static_cast<unsigned char>(getCurrentFloor());
+    edgeHorizontal = horizontal;
+    hasEdgeCover   = true;
+  }
+}
+
+void Doorway::clearEdgeCover()
+{
+  auto* level = LevelTask::get();
+  LevelGrid* grid = hasEdgeCover && level ? level->getFloorGrid(edgeFloor) : nullptr;
+  LevelGrid::CaseContent* gridCase = grid ? grid->getGridCase(edgeCase) : nullptr;
+
+  if (gridCase)
+    (edgeHorizontal ? gridCase->hdoor : gridCase->vdoor) = 0;
+  hasEdgeCover = false;
 }
 
 void Doorway::updateAnimation()
