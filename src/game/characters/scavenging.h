@@ -16,6 +16,7 @@ struct CharacterScavengingFilter
 
 private:
   bool canSee(const DynamicObject&) const;
+  bool isInSameGroup(const Character& candidate) const;
   bool canStealFrom(const Character& candidate) const;
   bool canTakeFrom(const StorageObject& candidate) const;
 };

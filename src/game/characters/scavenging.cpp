@@ -59,8 +59,18 @@ bool CharacterScavengingFilter::canSee(const DynamicObject& candidate) const
   return !candidate.isHidden() && scavenger.hasLineOfSight(&candidate);
 }
 
+bool CharacterScavengingFilter::isInSameGroup(const Character& candidate) const
+{
+  auto* playerParty = Game::get()->getPlayerParty();
+
+  return scavenger.isAlly(&candidate)
+      || (playerParty->containsCharacter(&scavenger) && playerParty->containsCharacter(&candidate));
+}
+
 bool CharacterScavengingFilter::canStealFrom(const Character& candidate) const
 {
+  if (isInSameGroup(candidate))
+    return false;
   return withStealing ? candidate.isUnconscious() : !candidate.isAlive();
 }
 
