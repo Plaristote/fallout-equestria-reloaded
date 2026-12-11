@@ -111,7 +111,14 @@ void Doorway::updateAccessPath()
   if (hasControlZone())
     toggleZoneBlocked(!opened);
   else
+  {
+    LevelGrid*              grid = LevelTask::get()->getFloorGrid(getCurrentFloor());
+    LevelGrid::CaseContent* doorwayCase = grid ? grid->getGridCase(getPosition()) : nullptr;
+
+    if (doorwayCase)
+      doorwayCase->cover = static_cast<char>(getCoverValue());
     updateEdgeCover();
+  }
 }
 
 void Doorway::updateEdgeCover()
@@ -122,7 +129,7 @@ void Doorway::updateEdgeCover()
   bool       horizontal = true;
 
   clearEdgeCover();
-  if (grid && hasControlZone())
+  if (grid && !hasControlZone())
   {
     switch (getOrientation())
     {
