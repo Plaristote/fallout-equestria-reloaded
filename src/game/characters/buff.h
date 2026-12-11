@@ -18,6 +18,7 @@ class Buff : public StorableObject
   Q_PROPERTY(QJSValue    script     READ getScriptObject CONSTANT)
 public:
   explicit Buff(const QString& name, Character* parent = nullptr);
+  ~Buff();
 
   void initialize();
   void addNewCharge();

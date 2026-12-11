@@ -6,6 +6,12 @@ Buff::Buff(const QString& name, Character* parent) : StorableObject(parent), nam
   tasks = new TaskRunner(this);
 }
 
+Buff::~Buff()
+{
+  if (script)
+    delete script;
+}
+
 void Buff::initialize()
 {
   loadScript();
