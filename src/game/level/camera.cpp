@@ -75,7 +75,7 @@ bool CameraComponent::isWallRendered(QPoint position) const
     /*
      * This is a faster way of doing the thing
      */
-    const QPoint& lastPosition = it.value()->positions().constLast();
+    const QPoint lastPosition = it.value()->positions().constLast();
     return isCaseRendered(lastPosition.x(), lastPosition.y());
     /*
      * This is an accurate way of doing the thing
