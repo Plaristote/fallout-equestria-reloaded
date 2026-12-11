@@ -480,7 +480,7 @@ bool Character::takeLoot(InventoryItem* item, Inventory* from)
     return false;
   if (from)
   {
-    if (from->contains(item) < 0)
+    if (!from->contains(item))
       return false;
     from->removeItem(item);
     inventory->addItem(item);
