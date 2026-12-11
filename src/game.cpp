@@ -564,6 +564,19 @@ void Game::asyncAdvanceToHour(unsigned int hour, unsigned int minutes, QJSValue 
   asyncAdvanceTime((target.GetTimestamp() - time.GetTimestamp()) / 60, callback);
 }
 
+void Game::deleteNpcGroup(CharacterParty* party) const
+{
+  if (party) [[likely]]
+  {
+    for (Character* character : party->getCharacters())
+    {
+      if (uniqueCharacterStorage->holds(character))
+        character->setParent(uniqueCharacterStorage);
+    }
+    party->deleteLater();
+  }
+}
+
 Character* Game::getCharacter(const QString& characterSheet) const
 {
   Character* match = nullptr;

@@ -195,6 +195,19 @@ bool UniqueCharacterStorage::swapCharacterToStorage(Character* character, QList<
   return false;
 }
 
+bool UniqueCharacterStorage::holds(const Character* character) const
+{
+  for (const QList<StorageSlot*>& storage : levelToStorage)
+  {
+    for (const StorageSlot* slot : storage)
+    {
+      if (slot->getCharacter() == character)
+        return true;
+    }
+  }
+  return false;
+}
+
 Character* UniqueCharacterStorage::getCharacter(const QString& characterSheet)
 {
   StorageSlot* slot = getCharacterSlot(characterSheet);
