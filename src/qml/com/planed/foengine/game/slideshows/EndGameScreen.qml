@@ -8,9 +8,10 @@ Rectangle {
   property var slides: []
   property int currentSlideIndex: -1
   property bool isPlaying: true
+  property real progress: 0
   readonly property var currentSlide: root.slides[root.currentSlideIndex]
 
-  readonly property int slideDuration: 5000  // ms per slide
+  property int slideDuration: 5000
   readonly property int fadeInDuration: 1000
   readonly property int fadeOutDuration: 1000
   readonly property color subtitleColor: "#f0e6d2"
@@ -85,6 +86,18 @@ Rectangle {
     }
   }
 
+  Rectangle {
+    id: progressBar
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    height: 4
+    width: parent.width * root.progress / 100 
+    color: "lightgreen"
+    Behavior on width {
+      NumberAnimation { duration: 150 }
+    }
+  }
+
   NumberAnimation {
     id: fadeInAnimation
     target: slideImage
@@ -132,11 +145,15 @@ Rectangle {
 
   Timer {
     id: slideTimer
-    interval: root.slideDuration
+    interval: root.slideDuration / 100
+    repeat: root.progress < 100
     onTriggered: {
       if (root.isPlaying) {
-        subtitleFadeOut.start();
-        fadeOutAnimation.start();
+        root.progress++;
+        if (root.progress >= 100) {
+          subtitleFadeOut.start();
+          fadeOutAnimation.start();
+        }
       }
     }
   }
@@ -170,6 +187,11 @@ Rectangle {
     subtitleFadeOut.stop();
   }
 
+  function play() {
+    root.isPlaying = true;
+    slideTimer.start();
+  }
+
   function stop() {
     root.isPlaying = false;
     slideTimer.stop();
@@ -195,7 +217,8 @@ Rectangle {
     fadeInAnimation.start();
     if (root.currentSlide.subtitle)
       subtitleDelayTimer.start();
-    slideTimer.interval = root.currentSlide.duration || root.currentSlideDuration;
+    root.slideDuration = root.currentSlide.duration || root.currentSlideDuration;
+    root.progress = 0;
     slideTimer.start()
   }
 
