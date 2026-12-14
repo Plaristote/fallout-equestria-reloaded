@@ -115,7 +115,7 @@ QVariantList Game::getEndGameSlides() const
 
 void Game::newPlayerParty(StatModel* statistics)
 {
-  player = new Character;
+  player = new Character(this);
   player->setObjectName("player");
   player->setStatistics(statistics);
   player->setScript("player.mjs");
