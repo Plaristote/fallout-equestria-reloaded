@@ -123,8 +123,8 @@ Pane {
       size: 16
     }
 
-    UiStyle.Counter {
-      source: levelController.player.statistics.hitPoints
+    Counter {
+      value: levelController.player.statistics.hitPoints
       minimumDigits: 3
     }
 
@@ -135,8 +135,8 @@ Pane {
       size: 16
     }
 
-    UiStyle.Counter {
-      source: levelController.player.statistics.armorClass
+    Counter {
+      value: levelController.player.statistics.armorClass
       minimumDigits: 3
     }
   }
