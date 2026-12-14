@@ -146,7 +146,7 @@ void Game::initializeEvents()
   connect(diplomacy, &WorldDiplomacy::update, this, &Game::onDiplomacyUpdate);
   connect(player->getInventory(), &Inventory::itemPicked, quests, &QuestManager::onItemPicked);
   connect(player, &Character::died, this, &Game::gameOver);
-  connect(player->getStatistics(), &StatModel::levelChanged, this, [this]() { if (player->getStatistics()->property("level").toInt() > 1) getSoundManager()->play("pipbuck/levelup"); });
+  connect(player->getStatistics(), &StatModel::levelChanged, player, [this]() { if (player->getStatistics()->property("level").toInt() > 1) getSoundManager()->play("pipbuck/levelup"); });
 }
 
 void Game::loadFromDataEngine(std::function<void()> callback)
