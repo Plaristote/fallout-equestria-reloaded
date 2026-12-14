@@ -2,6 +2,7 @@ import QtQuick 2.15
 import QtQuick.Layouts 1.15
 import QtQuick.Controls 2.15
 import "../ui/style" as UiStyle
+import "../ui" as Ui
 
 Repeater {
   readonly property var list: [
@@ -44,16 +45,11 @@ Repeater {
       background: UiStyle.Pane {}
       MouseArea { anchors.fill: parent; onClicked: selectProperty(propertyName[index]) }
     }
-    Label {
-      Layout.minimumWidth: 50
-      text: characterSheet[propertyName [index]]
-      font.family: application.consoleFontName
-      font.pointSize: application.consoleFont.tinySize
-      color: "white"
-      horizontalAlignment: Qt.AlignHCenter
-      verticalAlignment: Qt.AlignVCenter
-      padding: 10
-      background: UiStyle.TerminalPane {}
+    Ui.Counter {
+      Layout.preferredHeight: 50
+      Layout.preferredWidth: 50
+      value: characterSheet[propertyName [index]]
+      textColor: "white" // maybe change color when its modified, red for malus, green for bonus, something like that ?
       MouseArea { anchors.fill: parent; onClicked: selectProperty(propertyName[index]) }
     }
     Label {

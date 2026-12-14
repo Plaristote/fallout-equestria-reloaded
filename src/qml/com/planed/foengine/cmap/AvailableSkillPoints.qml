@@ -2,11 +2,12 @@ import QtQuick 2.12
 import QtQuick.Controls 2.12
 import QtQuick.Layouts 1.12
 import "../ui/style" as UiStyle
+import "../ui" as Ui
 
 RowLayout {
   property QtObject characterSheet
   property string label: i18n.t("cmap.available-skill-points")
-  property int value: characterSheet.skillPoints
+  property alias value: counter.value
 
   Label {
     text: label
@@ -18,12 +19,10 @@ RowLayout {
     background: UiStyle.Pane {}
     Layout.fillWidth: true
   }
-  Label {
-    text: value
-    font.family: application.consoleFontName
-    font.pointSize: application.consoleFont.bigSize
-    color: "white"
-    padding: 10
-    background: UiStyle.TerminalPane {}
+  Ui.Counter {
+    id: counter
+    Layout.preferredWidth: 50
+    Layout.preferredHeight: 50
+    value: characterSheet.skillPoints
   }
 }

@@ -123,8 +123,9 @@ Pane {
       size: 16
     }
 
-    HudCounter {
+    UiStyle.Counter {
       source: levelController.player.statistics.hitPoints
+      minimumDigits: 3
     }
 
     UiStyle.ColumnLabel {
@@ -134,8 +135,9 @@ Pane {
       size: 16
     }
 
-    HudCounter {
+    UiStyle.Counter {
       source: levelController.player.statistics.armorClass
+      minimumDigits: 3
     }
   }
 

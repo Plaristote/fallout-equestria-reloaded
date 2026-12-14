@@ -2,6 +2,7 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 import "../ui/style" as UiStyle
+import "../ui" as Ui
 
 RowLayout {
   Label {
@@ -14,15 +15,9 @@ RowLayout {
     verticalAlignment: Qt.AlignVCenter
     background: UiStyle.Pane {}
   }
-  Label {
-    Layout.minimumWidth: 50
-    text: characterSheet.specialPoints
-    font.family: application.consoleFontName
-    font.pointSize: application.consoleFont.bigSize
-    color: "white"
-    padding: 5
-    horizontalAlignment: Qt.AlignHCenter
-    verticalAlignment: Qt.AlignVCenter
-    background: UiStyle.TerminalPane {}
+  Ui.Counter {
+    Layout.preferredWidth: 50
+    Layout.preferredHeight: 50
+    value: characterSheet.specialPoints
   }
 }
