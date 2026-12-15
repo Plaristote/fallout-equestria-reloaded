@@ -386,6 +386,18 @@ void Game::exitLevel(QJSValue callback)
     function();
 }
 
+#ifdef GAME_EDITOR
+bool Game::forgetLevel(const QString& name)
+{
+  if (!currentLevel || currentLevel->getName() != name)
+  {
+    uniqueCharacterStorage->forgetLevel(name);
+    return dataEngine->forgetLevel(name);
+  }
+  return false;
+}
+#endif
+
 void Game::exitLevel(bool silent)
 {
   if (currentLevel)

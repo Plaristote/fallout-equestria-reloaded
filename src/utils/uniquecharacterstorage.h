@@ -26,6 +26,9 @@ public:
   Q_INVOKABLE void sendTo(Character*, const QString& level, int x, int y, int z = NULL_FLOOR);
   Q_INVOKABLE Character* getCharacter(const QString& characterSheet);
   bool holds(const Character*) const;
+#ifdef GAME_EDITOR
+  void forgetLevel(const QString& levelName);
+#endif
   Q_INVOKABLE void log();
 
   void load(const QJsonObject&);

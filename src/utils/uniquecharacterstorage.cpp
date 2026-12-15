@@ -94,6 +94,20 @@ void UniqueCharacterStorage::removeSlotsFor(const Character* character)
   }
 }
 
+#ifdef GAME_EDITOR
+void UniqueCharacterStorage::forgetLevel(const QString& levelName)
+{
+  const QList<StorageSlot*> slotList = levelToStorage.take(levelName);
+
+  for (StorageSlot* slot : slotList)
+  {
+    if (slot->getCharacter())
+      slot->getCharacter()->deleteLater();
+    slot->deleteLater();
+  }
+}
+#endif
+
 QList<StorageSlot*>& UniqueCharacterStorage::requireLevelStorage(const QString& levelName)
 {
   auto iterator = levelToStorage.find(levelName);

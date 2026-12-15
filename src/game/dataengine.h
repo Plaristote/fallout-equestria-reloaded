@@ -27,6 +27,7 @@ public:
   Q_INVOKABLE bool hasLevelBeenVisited(const QString&) const;
   Q_INVOKABLE QJsonObject getLevelData(const QString&);
   void         setLevelData(const QString&, const QJsonObject&);
+  Q_INVOKABLE bool forgetLevel(const QString&);
 
   QJsonObject  getTimeData() const;
   void         setTimeData(const QJsonObject&);

@@ -279,6 +279,17 @@ void DataEngine::setLevelData(const QString& name, const QJsonObject& levelData)
   data.insert("levels", levels);
 }
 
+bool DataEngine::forgetLevel(const QString& name)
+{
+  QJsonObject savedLevels = data["levels"].toObject();
+  bool        hadData     = levels.contains(name) || savedLevels.contains(name);
+
+  levels.remove(name);
+  savedLevels.remove(name);
+  data.insert("levels", savedLevels);
+  return hadData;
+}
+
 StatModel* DataEngine::makeStatModel(const QString& characterId, const QString& source)
 {
   QJsonValue characterData;
