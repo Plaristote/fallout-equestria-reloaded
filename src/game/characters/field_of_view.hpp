@@ -64,6 +64,7 @@ public:
   void                 propagateChanges();
   Q_INVOKABLE void     reset();
   void                 removeCharacter(Character*);
+  void                 forget(Character*);
   void                 removeObject(DynamicObject*);
 
 signals:

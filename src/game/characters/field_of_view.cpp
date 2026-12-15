@@ -142,6 +142,28 @@ void FieldOfView::removeObject(DynamicObject* object)
     removeCharacter(reinterpret_cast<Character*>(object));
 }
 
+void FieldOfView::forget(Character* other)
+{
+  bool forgotten = false;
+
+  for (EntryList* list : {&detected_enemies, &detected_characters})
+  {
+    auto it = std::find(list->begin(), list->end(), other);
+
+    if (it != list->end())
+    {
+      list->erase(it);
+      forgotten = true;
+    }
+  }
+  if (forgotten)
+  {
+    hasChanges = true;
+    emit characterUndetected(other);
+    propagateChanges();
+  }
+}
+
 void FieldOfView::removeCharacter(Character* character)
 {
   disconnect(character, &DynamicObject::beforeDestroy, this, &FieldOfView::removeObject);
