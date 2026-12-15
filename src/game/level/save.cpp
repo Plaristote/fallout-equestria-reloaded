@@ -55,6 +55,8 @@ void SaveComponent::passElapsedTime(int lastUpdate)
       object->getTaskManager()->update(elapsedTime * 1000);
     });
     injectUniqueCharacters();
+    for (ObjectGroup* group : allObjectGroups())
+      group->getTaskManager()->update(elapsedTime * 1000);
     taskRunner->update(elapsedTime * 1000);
   }
 }
