@@ -197,6 +197,13 @@ int Character::getSneakAbility() const
   return modified.isNumber() ? modified.toInt() : ability;
 }
 
+QStringList Character::getAvailableInteractions() const
+{
+  if (isAlive())
+    return DynamicObject::getAvailableInteractions();
+  return StorageObject::getAvailableInteractions();
+}
+
 void Character::moveAway(Character* target)
 {
   auto* level = LevelTask::get();
@@ -434,13 +441,6 @@ void Character::save(QJsonObject& data) const
   if (!attacksOnSight)
     data["attacksOnSight"] = attacksOnSight;
   ParentType::save(data);
-}
-
-QJSValue Character::getActions()
-{
-  if (jsActionQueue.isUndefined())
-    jsActionQueue = Game::get()->getScriptEngine().newQObject(getActionQueue());
-  return jsActionQueue;
 }
 
 QJSValue Character::findLootInRange(float radius, bool withContainers)

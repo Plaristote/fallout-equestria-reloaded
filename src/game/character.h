@@ -56,9 +56,9 @@ public:
   };
   Q_ENUM(AttackFlag)
 
-  Q_INVOKABLE QJSValue getActions(); // TODO: either remove this, or replace actionQueue property with it
-  bool             isUnconscious() const override { return unconscious || ParentType::isUnconscious(); }
-  bool             hasInteractionOverlay() const override { return !isAlive(); }
+  bool                isUnconscious() const override { return unconscious || ParentType::isUnconscious(); }
+  bool                hasInteractionOverlay() const override { return !isAlive(); }
+  virtual QStringList getAvailableInteractions() const override;
 
   Q_INVOKABLE int   takeMitigableDamage(int damage, const QString& type, Character* dealer);
   Q_INVOKABLE int   takeDamage(int damage, Character* dealer);
