@@ -45,7 +45,7 @@ public:
   inline bool isCharacter() const { return getObjectType() == "Character"; }
   inline bool isDoorway() const { return getObjectType() == "Doorway"; }
   inline bool isElevator() const { return getObjectType() == "Elevator"; }
-  virtual bool isBlockingPath() const { return blocksPath; }
+  virtual bool isBlockingPath() const { return blocksPath && !isPhased(); }
   inline bool isVisible() const { return visible && !isHidden(); }
   void setVisible(bool value);
   virtual bool isDestructible() const;

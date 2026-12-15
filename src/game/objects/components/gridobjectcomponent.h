@@ -14,6 +14,7 @@ class GridObjectComponent : public ScriptableComponent
   Q_PROPERTY(QPoint position READ getPosition WRITE setPosition NOTIFY positionChanged)
   Q_PROPERTY(unsigned int floor READ getCurrentFloor WRITE setCurrentFloor NOTIFY floorChanged)
   Q_PROPERTY(int cover MEMBER cover NOTIFY coverChanged)
+  Q_PROPERTY(bool phased READ isPhased WRITE setPhased NOTIFY phasedChanged)
 public:
   explicit GridObjectComponent(QObject *parent = nullptr);
 
@@ -23,6 +24,8 @@ public:
   unsigned int    getCurrentFloor() const { return floor; }
   virtual void    setCurrentFloor(unsigned int value);
   virtual int     getCoverValue() const { return cover; }
+  bool            isPhased() const { return phased; }
+  void            setPhased(bool value);
   QVector<QPoint> getAvailableSurroundingCases() const;
 
   Q_INVOKABLE QJSValue positionSplat() const;
@@ -35,11 +38,13 @@ signals:
   void positionChanged();
   void floorChanged();
   void coverChanged();
+  void phasedChanged();
 
 protected:
   QPoint        position;
   unsigned char floor = 0;
   char          cover = 100;
+  bool          phased = false; // temporarily out of grid: cannot be seen, targeted, collided, or affected by zone effects
 };
 
 #endif // GRIDOBJECTCOMPONENT_H

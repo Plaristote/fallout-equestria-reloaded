@@ -354,7 +354,7 @@ float InventoryItem::getRange() const
 
 bool InventoryItem::isValidTarget(DynamicObject* target)
 {
-  if (target && script && script->hasMethod("isValidTarget"))
+  if (target && !target->isPhased() && script && script->hasMethod("isValidTarget"))
     return script->call("isValidTarget", QJSValueList() << target->asJSValue()).toBool();
   return false;
 }

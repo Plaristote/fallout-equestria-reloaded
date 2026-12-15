@@ -269,6 +269,8 @@ bool FieldOfView::IsCharacterInList(const Character* character_to_check, const E
 
 inline bool FieldOfView::UpdateCharacterDetection(Character* checking_character)
 {
+  if (checking_character->isPhased())
+    return false;
   if (character.isAlly(checking_character) || !checking_character->isAlive())
   {
     setCharacterDetected(checking_character);
@@ -382,7 +384,7 @@ void FieldOfView::LoseTrackOfCharacters(EntryList& entries)
   while (character != entries.end())
   {
     character->time_to_live--;
-    if (character->time_to_live < 0 || !(character->character->isAlive()))
+    if (character->time_to_live < 0 || !(character->character->isAlive()) || character->character->isPhased())
     {
       Character* forgottenCharacter = character->character;
 

@@ -46,7 +46,7 @@ public:
 
   int  getInteractionDistance() const override;
   int  getSneakAbility() const override;
-  bool isBlockingPath() const override { return isAlive(); }
+  bool isBlockingPath() const override { return isAlive() && !isPhased(); }
 
   enum AttackFlag
   {
@@ -89,6 +89,7 @@ signals:
 
 private slots:
   void onActionQueueCompleted();
+  void onDisappearRequested();
   void afterDeathAnimation();
 
 private:

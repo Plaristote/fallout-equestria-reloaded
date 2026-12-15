@@ -24,7 +24,7 @@ static bool isOrientedDoor(const DynamicObject& candidate, unsigned char floor)
 
 static bool isReached(const DynamicObject& candidate, unsigned char floor, const QSet<QPoint>& reached)
 {
-  return candidate.getCurrentFloor() == floor && reached.contains(candidate.getPosition());
+  return !candidate.isPhased() && candidate.getCurrentFloor() == floor && reached.contains(candidate.getPosition());
 }
 
 static QJSValue toJavaScript(const BlastWave::Result blast, QSet<DynamicObject*>& hit)

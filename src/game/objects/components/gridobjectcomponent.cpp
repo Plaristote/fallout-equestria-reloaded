@@ -12,6 +12,7 @@ void GridObjectComponent::load(const QJsonObject& data)
   position.setY(data["y"].toInt(0));
   floor = static_cast<unsigned char>(data["z"].toInt(0));
   cover = static_cast<char>(data["cover"].toInt(100));
+  phased = data["phased"].toBool(false);
   ScriptableComponent::load(data);
 }
 
@@ -27,6 +28,8 @@ void GridObjectComponent::save(QJsonObject& data) const
     data["z"] = QJsonValue::fromVariant(static_cast<unsigned int>(floor));
   if (cover != 100)
     data["cover"] = static_cast<int>(cover);
+  if (phased)
+    data["phased"] = true;
 }
 
 QJSValue GridObjectComponent::positionSplat() const
@@ -45,11 +48,20 @@ void GridObjectComponent::setCurrentFloor(unsigned int value)
   emit floorChanged();
 }
 
+void GridObjectComponent::setPhased(bool value)
+{
+  if (phased != value)
+  {
+    phased = value;
+    emit phasedChanged();
+  }
+}
+
 QVector<QPoint> GridObjectComponent::getAvailableSurroundingCases() const
 {
   QVector<QPoint> candidates;
   auto* level = LevelTask::get();
-  auto* grid = level ? level->getGrid() : nullptr;
+  auto* grid = level ? level->getFloorGrid(floor) : nullptr;
 
   if (grid)
   {

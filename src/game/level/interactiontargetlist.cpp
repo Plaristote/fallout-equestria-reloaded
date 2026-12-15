@@ -72,7 +72,7 @@ void InteractionTargetList::findNearbyTargets(const QVector<DynamicObject*> obje
     bool hasOverlay        = object->hasInteractionOverlay();
     bool isHiddenLevel     = object->getCurrentFloor() != player->getCurrentFloor();
     bool isHiddenCharacter = isHiddenLevel || (object->isCharacter() && !player->getFieldOfView()->isDetected(reinterpret_cast<Character*>(object)));
-    bool isHiddenObject    = isHiddenCharacter || object->isHidden();
+    bool isHiddenObject    = isHiddenCharacter || object->isHidden() || object->isPhased();
 
     if (!isHiddenObject && (hasOverlay || object->isCharacter()) && player->getDistance(object) < 20)
       targets.push_back(object);

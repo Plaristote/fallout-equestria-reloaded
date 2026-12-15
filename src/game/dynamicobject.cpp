@@ -10,6 +10,7 @@ DynamicObject::DynamicObject(QObject *parent) : ParentType(parent)
   position = QPoint(-1,-1);
   taskManager = new TaskRunner(this);
   connect(this, &DynamicObject::blocksPathChanged, this, &DynamicObject::onBlocksPathChanged);
+  connect(this, &GridObjectComponent::phasedChanged, this, &DynamicObject::blocksPathChanged);
   connect(this, &DynamicObject::objectNameChanged, this, &DynamicObject::pathChanged);
   connect(this, &DynamicObject::parentChanged,     this, &DynamicObject::pathChanged);
 }

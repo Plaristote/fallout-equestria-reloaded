@@ -27,6 +27,7 @@ Character::Character(QObject *parent) : ParentType(parent)
   connect(this, &Character::died, this, &Character::blocksPathChanged);
   connect(this, &Character::died, getFieldOfView(), &FieldOfView::reset, Qt::QueuedConnection);
   connect(this, &Character::died, this, &DynamicObject::zIndexChanged);
+  connect(this, &GridObjectComponent::phasedChanged, this, [this]() { if (isPhased()) { onDisappearRequested(); } });
   connect(this, &Sprite::animationFinished, this, &Character::afterDeathAnimation);
 }
 
@@ -375,6 +376,7 @@ void Character::fallUnconscious()
     setFallAnimation();
     emit actionPointsChanged();
     emit unconsciousChanged();
+    scriptCall("onFellUnconscious");
   }
 }
 
@@ -495,4 +497,15 @@ bool Character::takeLoot(InventoryItem* item, Inventory* from)
 bool Character::canGoThrough(Character* character) const
 {
   return isAlive() && actionQueue->isEmpty() && CharacterMovement::canGoThrough(character);
+}
+
+void Character::onDisappearRequested()
+{
+  auto* level = LevelTask::get();
+
+  if (level)
+  {
+    for (Character* other : level->findCharacters([this](Character& candidate) { return &candidate != this; }))
+      other->getFieldOfView()->forget(this);
+  }
 }
