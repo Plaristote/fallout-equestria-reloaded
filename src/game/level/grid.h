@@ -55,6 +55,7 @@ public:
   Q_INVOKABLE bool        insertPartyIntoZone(CharacterParty*, const QString& zoneName = "");
   Q_INVOKABLE QPoint      getAdjustedOffsetFor(const DynamicObject*) const;
   Q_INVOKABLE TileLayer*  getRoofFor(const DynamicObject*) const;
+  bool                    isUndergroundFloor(unsigned char floor) const;
   bool                    isHiddenByRoof(const DynamicObject*) const;
   Q_INVOKABLE QJSValue    getDynamicObjectsAt(int x, int y, unsigned int floor = NULL_FLOOR) const;
   QVector<DynamicObject*> getDynamicObjectsAt(Point position) const;

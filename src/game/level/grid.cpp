@@ -357,6 +357,16 @@ TileLayer* GridComponent::getRoofFor(const DynamicObject* object) const
   return nullptr;
 }
 
+bool GridComponent::isUndergroundFloor(unsigned char floor) const
+{
+  LevelGrid* root    = getFloorGrid(static_cast<unsigned char>(0));
+  TileMap*   tilemap = root ? root->getTilemap() : nullptr;
+
+  if (!tilemap || floor == 0 || floor > tilemap->getFloors().size())
+    return false;
+  return tilemap->getFloors().at(floor - 1)->isUnderground();
+}
+
 bool GridComponent::isHiddenByRoof(const DynamicObject* object) const
 {
   QPoint position = object->getPosition();

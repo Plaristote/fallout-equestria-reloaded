@@ -155,11 +155,16 @@ QString InteractionComponent::getDialogAmbianceFor(DynamicObject* npc)
   {
     QJSValue result;
     QJSValueList params;
+    QString    roofName;
     TileLayer* roof = getRoofFor(npc);
 
-    params << npc->asJSValue();
     if (roof)
-      params << roof->getName();
+      roofName = roof->getName();
+    else if (isUndergroundFloor(npc->getCurrentFloor()))
+      roofName = "underground";
+    params << npc->asJSValue();
+    if (!roofName.isEmpty())
+      params << roofName;
     result = scriptCall("dialogAmbiance", params);
     if (result.isString())
       return result.toString();
