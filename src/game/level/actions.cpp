@@ -97,7 +97,7 @@ void ActionsComponent::useSpell(const QString &spellName)
 void ActionsComponent::useSkill(const QString &skill)
 {
   if (skill == "sneak")
-    useSneak(getPlayer());
+    toggleSneak(getPlayer(), !getPlayer()->isSneaking());
   else
   {
     interactionType = SkillUse;
@@ -147,6 +147,18 @@ bool ActionsComponent::useSneak(Character* user)
   else if (user == getPlayer())
     Game::get()->appendToConsole(I18n::get()->t("messages.cannot-sneak"));
   return false;
+}
+
+bool ActionsComponent::toggleSneak(Character* user, bool toggle)
+{
+  if (user)
+  {
+    if (toggle)
+      return useSneak(user);
+    else
+      user->toggleSneaking(toggle);
+  }
+  return true;
 }
 
 void ActionsComponent::useSkillOn(Character* user, DynamicObject* target, const QString &skill)
