@@ -79,9 +79,11 @@ void ActionQueue::clearStack()
 
 void ActionQueue::clearStash()
 {
-  for (auto* entry : stash)
+  QVector<ActionBase*> entries;
+
+  entries.swap(stash);
+  for (auto* entry : std::as_const(entries))
     delete entry;
-  stash.clear();
 }
 
 void ActionQueue::pause()
@@ -144,9 +146,12 @@ void ActionQueue::reset()
     (*it)->interrupt();
     std::for_each(++it, copy.end(), [](ActionBase* action) { action->canceled(); });
   }
-  stash.reserve(copy.size());
+  stash.reserve(stash.size() + copy.size());
   for (auto* entry : std::as_const(copy))
-    stash << entry;
+  {
+    if (!stash.contains(entry))
+      stash << entry;
+  }
   queue.clear();
   resetFlag = true;
 }
