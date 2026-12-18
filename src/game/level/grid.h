@@ -5,6 +5,7 @@
 # include "debug.h"
 # include "../pathfinding/levelgrid.h"
 # include "../pathfinding/zonegrid.h"
+# include "spatialindex.h"
 
 class TileLayer;
 class CharacterParty;
@@ -34,6 +35,9 @@ public:
   LevelGrid*                 getFloorGrid(unsigned char i) const { return i < floors.size() ? floors.at(i) : nullptr; }
   Q_INVOKABLE LevelGrid*     getFloorGrid(unsigned int i) const { return getFloorGrid(static_cast<unsigned char>(i)); }
   TileZone*                  getDefaultEntryZone() const;
+  const SpatialIndex&        getSpatialIndex() const { return spatialIndex; }
+  QVector<DynamicObject*>    getDynamicObjectsInRange(QPoint center, float radius, unsigned char floor = NULL_FLOOR) const;
+  QVector<Character*>        getCharactersInRange(QPoint center, float radius, unsigned char floor = NULL_FLOOR) const;
 
   void             load(const QJsonObject&);
   void             save(QJsonObject&) const;
@@ -85,6 +89,7 @@ protected slots:
   virtual void onCharacterDied(Character*);
   void         onRoofVisibilityChanged(TileLayer*);
   void         onPathBlockedChanged(DynamicObject*);
+  void         onObjectMoved();
 
 protected:
   void connectRoofs();
@@ -102,6 +107,7 @@ private:
   unsigned char currentFloor = 0;
   QVector<LevelGrid*> floors;
   ZoneGrid pathfinding;
+  SpatialIndex spatialIndex;
 };
 
 #endif // GRIDCOMPONENT_H

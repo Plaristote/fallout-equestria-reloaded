@@ -368,12 +368,15 @@ float FieldOfView::GetRadius() const
 
 FieldOfView::CharacterList FieldOfView::GetCharactersInRange() const
 {
-  float radius = GetRadius();
   auto* level = LevelTask::get();
-  auto filter = bind(isCharacterInRange, ref(character), placeholders::_1, radius);
 
   if (level)
-    return level->findCharacters(filter);
+  {
+    CharacterList characters = level->getCharactersInRange(character.getPosition(), GetRadius());
+
+    characters.removeOne(&character);
+    return characters;
+  }
   return CharacterList();
 }
 

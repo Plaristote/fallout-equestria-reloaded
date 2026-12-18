@@ -95,6 +95,9 @@ void GridComponent::onRoofVisibilityChanged(TileLayer* layer)
 
 void GridComponent::registerDynamicObject(DynamicObject* object)
 {
+  spatialIndex.insert(object);
+  connect(object, &DynamicObject::positionChanged, this, &GridComponent::onObjectMoved, Qt::UniqueConnection);
+  connect(object, &DynamicObject::floorChanged, this, &GridComponent::onObjectMoved, Qt::UniqueConnection);
   if (object->isCharacter())
   {
     Character* character = reinterpret_cast<Character*>(object);
@@ -116,8 +119,38 @@ void GridComponent::registerDynamicObject(DynamicObject* object)
   ParentType::registerDynamicObject(object);
 }
 
+void GridComponent::onObjectMoved()
+{
+  auto* object = qobject_cast<DynamicObject*>(sender());
+
+  if (object)
+    spatialIndex.update(object);
+}
+
+QVector<DynamicObject*> GridComponent::getDynamicObjectsInRange(QPoint center, float radius, unsigned char floor) const
+{
+  unsigned char objectFloor = floor != NULL_FLOOR ? floor : currentFloor;
+
+  return spatialIndex.getObjectsInRange(center, radius, objectFloor);
+}
+
+QVector<Character*> GridComponent::getCharactersInRange(QPoint center, float radius, unsigned char floor) const
+{
+  unsigned char           objectFloor = floor != NULL_FLOOR ? floor : currentFloor;
+  QVector<DynamicObject*> objects = spatialIndex.getObjectsInRange(center, radius, objectFloor, true);
+  QVector<Character*>     characters;
+
+  characters.reserve(objects.size());
+  for (DynamicObject* object : objects)
+    characters << reinterpret_cast<Character*>(object);
+  return characters;
+}
+
 void GridComponent::unregisterDynamicObject(DynamicObject* object)
 {
+  spatialIndex.remove(object);
+  disconnect(object, &DynamicObject::positionChanged, this, &GridComponent::onObjectMoved);
+  disconnect(object, &DynamicObject::floorChanged, this, &GridComponent::onObjectMoved);
   if (object->isCharacter())
   {
     Character* character = reinterpret_cast<Character*>(object);
