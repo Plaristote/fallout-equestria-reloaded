@@ -99,7 +99,7 @@ public:
   Q_INVOKABLE CharacterParty* createNpcGroup(QJSValue description) { return CharacterParty::factory(description, this); }
   Q_INVOKABLE void            deleteNpcGroup(CharacterParty* party) const;
   Q_INVOKABLE CharacterParty* getPlayerParty() const { return playerParty; }
-  Q_INVOKABLE Character* getPlayer() const { return player; }
+  Q_INVOKABLE Character* getPlayer() const { return player.get(); }
   Q_INVOKABLE StatModel* getPlayerStatistics() const { return getPlayer()->getStatistics(); }
   Q_INVOKABLE Character* getCharacter(const QString& characterSheet) const;
   Q_INVOKABLE void       advanceTime(unsigned int minutes);
@@ -162,7 +162,7 @@ private:
   UniqueCharacterStorage* uniqueCharacterStorage;
   LevelTask*  currentLevel = nullptr;
   CharacterParty* playerParty = nullptr;
-  Character* player = nullptr;
+  QPointer<Character> player;
   GameLog*    messageLog;
   QJSEngine   scriptEngine;
   ScriptController* script = nullptr;
