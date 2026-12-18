@@ -44,6 +44,8 @@ public:
   Q_INVOKABLE int  getUseAtSuccessRate(int x, int y) const;
   Q_INVOKABLE int  getTargetZoneSize() const;
 
+  virtual bool requireTurn(Character*) = 0;
+
 signals:
   void activeItemChanged();
   void activeSkillChanged();

@@ -40,6 +40,7 @@ public:
   Q_INVOKABLE void leaveCombat(Character* character);
   Q_INVOKABLE bool tryToEndCombat();
   Q_INVOKABLE void passTurn(Character* character);
+  Q_INVOKABLE bool requireTurn(Character* character);
 
   bool alreadyInCombat() const { return combat; }
   bool isCombatEnabled() const;

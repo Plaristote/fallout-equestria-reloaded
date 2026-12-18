@@ -22,6 +22,10 @@ DropArea {
     const actionQueue = levelController.player.actionQueue;
     const inventory = levelController.player.inventory;
 
+    if (!levelController.requireTurn(levelController.player)) {
+      pendingItem = null;
+      return;
+    }
     console.log("Dropped item", pendingItem.itemType, "at", hoverTile)
     actionQueue.reset();
     actionQueue.pushMovement(...hoverTile);

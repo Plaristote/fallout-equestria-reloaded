@@ -24,32 +24,35 @@ void PlayerMovementComponent::setDefaultMovementMode()
 
 void PlayerMovementComponent::movePlayerTo(int x, int y)
 {
-  LevelGrid* grid = getFloorGrid(getPlayer()->getCurrentFloor()); 
-  DynamicObject* occupant = grid->getOccupant(x, y);
-  auto* actions = getPlayer()->getActionQueue();
-  QPoint oldTarget(-1, -1);
-
-  if (getPlayer()->getCurrentPath().length() > 0)
-    oldTarget = getPlayer()->getCurrentPath().last();
-  actions->reset();
-  if (occupant)
-    actions->pushReach(occupant, 1);
-  else
-    actions->pushMovement(Point{x, y, static_cast<unsigned char>(getCurrentFloor())});
-  if (!(actions->start()))
-    Game::get()->appendToConsole(I18n::get()->t("no-path"));
-  else if (!getPlayer()->getCurrentPath().empty())
+  if (LevelTask::get()->requireTurn(getPlayer()))
   {
-    switch (movementModeOption)
+    LevelGrid* grid = getFloorGrid(getPlayer()->getCurrentFloor()); 
+    DynamicObject* occupant = grid->getOccupant(x, y);
+    auto* actions = getPlayer()->getActionQueue();
+    QPoint oldTarget(-1, -1);
+
+    if (getPlayer()->getCurrentPath().length() > 0)
+      oldTarget = getPlayer()->getCurrentPath().last();
+    actions->reset();
+    if (occupant)
+      actions->pushReach(occupant, 1);
+    else
+      actions->pushMovement(Point{x, y, static_cast<unsigned char>(getCurrentFloor())});
+    if (!(actions->start()))
+      Game::get()->appendToConsole(I18n::get()->t("no-path"));
+    else if (!getPlayer()->getCurrentPath().empty())
     {
-      case MixedMovementMode:
-        getPlayer()->setMovementMode(oldTarget == getPlayer()->getCurrentPath().last() ? "running" : "walking");
-        break ;
-      default:
-        setDefaultMovementMode();
-        break ;
+      switch (movementModeOption)
+      {
+        case MixedMovementMode:
+          getPlayer()->setMovementMode(oldTarget == getPlayer()->getCurrentPath().last() ? "running" : "walking");
+          break ;
+        default:
+          setDefaultMovementMode();
+          break ;
+      }
+      emit playerMovingTo(getPlayer()->getCurrentPath().last());
     }
-    emit playerMovingTo(getPlayer()->getCurrentPath().last());
   }
 }
 

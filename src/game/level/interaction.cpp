@@ -66,13 +66,16 @@ void InteractionComponent::interactOrderReceived(DynamicObject* target, const QS
   auto* player = Game::get()->getPlayer();
   auto* actions = player->getActionQueue();
 
-  setDefaultMovementMode();
-  actions->reset();
-  actions->pushReach(target, static_cast<float>(distance));
-  actions->pushInteraction(target, interactionType);
-  actions->start();
-  if (!actions->isEmpty())
-    swapMouseMode();
+  if (LevelTask::get()->requireTurn(player))
+  {
+    setDefaultMovementMode();
+    actions->reset();
+    actions->pushReach(target, static_cast<float>(distance));
+    actions->pushInteraction(target, interactionType);
+    actions->start();
+    if (!actions->isEmpty())
+      swapMouseMode();
+  }
 }
 
 int InteractionComponent::getTargetMode() const

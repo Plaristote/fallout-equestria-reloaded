@@ -1,6 +1,7 @@
 #include "combat.h"
 #include "game.h"
 #include "game/characters/actionqueue.h"
+#include "i18n.h"
 
 double CombatComponent::combatSpeedOption = 1.0;
 
@@ -276,6 +277,15 @@ void CombatComponent::finalizeRound()
 {
   Game::get()->getTimeManager()->addElapsedMilliseconds(WORLDTIME_TURN_DURATION);
   sortCombattants();
+}
+
+bool CombatComponent::requireTurn(Character* character)
+{
+  if (!combat || !character || !isInCombat(character) || isCharacterTurn(character))
+    return true;
+  if (character == getPlayer())
+    Game::get()->appendToConsole(I18n::get()->t("messages.not-your-turn"));
+  return false;
 }
 
 void CombatComponent::passTurn(Character *character)
