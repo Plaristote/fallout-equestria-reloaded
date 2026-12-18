@@ -7,6 +7,10 @@
 
 bool lineIntersectsRect(QLineF line, QRectF rect)
 {
+  if (std::max(line.x1(), line.x2()) < rect.left()  || std::min(line.x1(), line.x2()) > rect.right() ||
+      std::max(line.y1(), line.y2()) < rect.top()   || std::min(line.y1(), line.y2()) > rect.bottom())
+    return false;
+
   QLineF leftSide(rect.topLeft(), rect.bottomLeft());
   QLineF topSide(rect.topLeft(), rect.topRight());
   QLineF rightSide(rect.topRight(), rect.bottomRight());
@@ -71,6 +75,11 @@ static QPair<char, char> getCoverThroughCase(const LevelGrid::CaseContent* gridC
     }
   }
   return {cover, obstacleCount};
+}
+
+static bool isEmptyCase(const LevelGrid::CaseContent* gridCase)
+{
+  return !gridCase->block && !gridCase->hwall && !gridCase->vwall && !gridCase->occupant && gridCase->hdoor <= 0 && gridCase->vdoor <= 0 && gridCase->cover <= 0;
 }
 
 static bool ignoreCover(int fromX, int fromY, int caseX, int caseY)
@@ -167,7 +176,7 @@ int LevelGrid::getVisionQuality(int fromX, int fromY, int toX, int toY)
         {
             // Check horizontal neighbor before diagonal step
             LevelGrid::CaseContent* hCase = getGridCase(x + sx, y);
-            if (hCase)
+            if (hCase && !isEmptyCase(hCase))
             {
                 qreal posX = static_cast<qreal>(x + sx - minX) * caseSize;
                 qreal posY = static_cast<qreal>(y - minY) * caseSize;
@@ -185,7 +194,7 @@ int LevelGrid::getVisionQuality(int fromX, int fromY, int toX, int toY)
             }
             // Check vertical neighbor before diagonal step
             LevelGrid::CaseContent* vCase = getGridCase(x, y + sy);
-            if (vCase)
+            if (vCase && !isEmptyCase(vCase))
             {
                 qreal posX = static_cast<qreal>(x - minX) * caseSize;
                 qreal posY = static_cast<qreal>(y + sy - minY) * caseSize;
