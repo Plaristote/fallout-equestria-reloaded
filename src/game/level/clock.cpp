@@ -21,7 +21,7 @@ void ClockComponent::advanceTime(unsigned int minutes)
   {
     for (DynamicObject* object : allDynamicObjects())
     {
-      ObjectPerformanceClock clock(performanceMetrics.object(object));
+      ObjectPerformanceClock clock(performanceMetrics, object);
       Character* character = qobject_cast<Character*>(object);
 
       if (character && !character->getActionQueue()->isEmpty())

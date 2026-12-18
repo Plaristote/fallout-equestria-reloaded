@@ -1,46 +1,41 @@
 #ifndef  LEVEL_METRICS_H
 # define LEVEL_METRICS_H
 
-# include <QVector>
+# include <QString>
 # include <QElapsedTimer>
+# include <unordered_map>
 
 class DynamicObject;
 
-struct ObjectPerformanceReport
+struct PerformanceReport
 {
-  ObjectPerformanceReport(const DynamicObject* object) : object(object) {}
-  bool operator==(const DynamicObject* other) const { return object == other; }
-  bool operator>(const ObjectPerformanceReport& other) const { return time < other.time; }
-  bool operator<(const ObjectPerformanceReport& other) const { return time > other.time; }
+  QString html();
+  void    track(const DynamicObject* object);
+  void    add(const DynamicObject* object, qint64 elapsed);
+  void    reset();
+  void    removeObject(const DynamicObject* object);
 
-  const DynamicObject* object;
-  qint64               time = 0;
+  std::unordered_map<const DynamicObject*, qint64> times;
 };
 
+// Accumulates the time spent between its construction and destruction on an object.
+// The object is looked up again on destruction, because it may have been removed
+// from the report (or destroyed) while it was being updated.
 struct ObjectPerformanceClock
 {
-  ObjectPerformanceClock(ObjectPerformanceReport& report) : report(report)
+  ObjectPerformanceClock(PerformanceReport& report, const DynamicObject* object) : report(report), object(object)
   {
     timer.start();
   }
 
   ~ObjectPerformanceClock()
   {
-    report.time += timer.elapsed();
+    report.add(object, timer.elapsed());
   }
 
-  QElapsedTimer timer;
-  ObjectPerformanceReport& report;
-};
-
-struct PerformanceReport
-{
-  QString                  html();
-  ObjectPerformanceReport& object(const DynamicObject* object);
-  void                     reset();
-  void                     removeObject(const DynamicObject* object);
-
-  QVector<ObjectPerformanceReport> objects;
+  QElapsedTimer            timer;
+  PerformanceReport&       report;
+  const DynamicObject*     object;
 };
 
 #endif

@@ -77,6 +77,7 @@ void LevelTask::registerDynamicObject(DynamicObject* object)
   connect(object, &DynamicObject::lightZoneRemoved, getTileMap(), &TileMap::removeLightLayer);
   object->reloadLightzone();
 
+  performanceMetrics.track(object);
   ParentType::registerDynamicObject(object);
   if (character)
     character->updateSpriteSheet();
@@ -204,7 +205,7 @@ void LevelTask::realTimeTask(qint64 delta)
   timeManager->addElapsedMilliseconds(delta);
   for (DynamicObject* object : objectList)
   {
-    ObjectPerformanceClock clock(performanceMetrics.object(object));
+    ObjectPerformanceClock clock(performanceMetrics, object);
     Character* asCharacter = reinterpret_cast<Character*>(object);
 
     object->update(delta);
@@ -227,14 +228,14 @@ void LevelTask::combatTask(qint64 delta)
 
   for (DynamicObject* object : objectList)
   {
-    ObjectPerformanceClock clock(performanceMetrics.object(object));
+    ObjectPerformanceClock clock(performanceMetrics, object);
 
     object->update(delta);
   }
   if (combattants.size() > combatIterator && combatIterator >= 0)
   {
     auto* combattant = combattants.at(combatIterator);
-    ObjectPerformanceClock clock(performanceMetrics.object(combattant));
+    ObjectPerformanceClock clock(performanceMetrics, combattant);
     bool hasActionPoints  = combattant->getActionPoints() > 0;
     bool hasRunningAction = !combattant->getActionQueue()->isEmpty();
     bool isIdle           = combattant == getPlayer() && hasActionPoints;
@@ -255,7 +256,7 @@ void LevelTask::endTurnTask(qint64 delta)
 
   for (DynamicObject* object : objectList)
   {
-    ObjectPerformanceClock clock(performanceMetrics.object(object));
+    ObjectPerformanceClock clock(performanceMetrics, object);
     Character* asCharacter = reinterpret_cast<Character*>(object);
 
     object->update(delta);
