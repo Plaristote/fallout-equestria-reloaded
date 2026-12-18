@@ -190,6 +190,8 @@ public:
   QList<const CmapPlugin*> getPlugins() const;
   QJSValue asJSValue();
 
+  int getPerception() const { return perception; }
+
 #define STAT_METHODS(statName) \
   int get_##statName() const { return data.statName + modifiers.statName; } \
   void  set_##statName(int value) { modifiers.statName = value - data.statName; emit statisticsChanged(); }

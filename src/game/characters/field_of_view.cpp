@@ -362,7 +362,7 @@ float FieldOfView::GetRadius() const
   int              perception      = 5;
 
   if (stat_controller)
-    perception = stat_controller->property("perception").toInt();
+    perception = stat_controller->getPerception();
   return static_cast<float>(2 + perception * 3);
 }
 
