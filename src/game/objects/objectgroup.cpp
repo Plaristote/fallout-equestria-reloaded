@@ -306,10 +306,15 @@ QList<ObjectGroup*> ObjectGroup::allObjectGroups() const
   QList<ObjectGroup*> results;
 
   results.reserve(512);
+  appendAllGroups(results);
+  return results;
+}
+
+void ObjectGroup::appendAllGroups(QList<ObjectGroup*>& results) const
+{
   results << groups;
   for (ObjectGroup* group : groups)
-    results << group->allObjectGroups();
-  return results;
+    group->appendAllGroups(results);
 }
 
 QVector<DynamicObject*> ObjectGroup::findDynamicObjects(const std::function<bool (DynamicObject &)>& compare) const

@@ -81,6 +81,7 @@ signals:
 
 private:
   void appendAllObjects(QVector<DynamicObject*>&) const;
+  void appendAllGroups(QList<ObjectGroup*>&) const;
   void appendMatchingObjects(const std::function<bool (DynamicObject&)>&, QVector<DynamicObject*>&) const;
   void propagateFloorUpdate();
   void updatePosition();
