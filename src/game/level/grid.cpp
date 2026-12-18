@@ -106,7 +106,7 @@ void GridComponent::registerDynamicObject(DynamicObject* object)
       connect(character, &Character::died, this, [this, character]() { onCharacterDied(character); })
     });
   }
-  else if (object->getObjectType() == "Elevator")
+  else if (object->isElevator())
   {
     Elevator* elevator = reinterpret_cast<Elevator*>(object);
 
@@ -161,7 +161,7 @@ void GridComponent::unregisterDynamicObject(DynamicObject* object)
       disconnect(observer);
     characterObservers.remove(character);
   }
-  else if (object->getObjectType() == "Elevator")
+  else if (object->isElevator())
   {
     Elevator* elevator = reinterpret_cast<Elevator*>(object);
 

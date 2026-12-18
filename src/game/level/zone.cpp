@@ -40,7 +40,7 @@ void ZoneComponent::registerDynamicObject(DynamicObject* object)
   registerZoneController(object);
   if (object->isCharacter())
     dynamic_cast<CharacterMovement*>(object)->setCurrentZones(getGrid()->getZonesAt(object->getPosition()));
-  else if (object->getObjectType() == "Doorway")
+  else if (object->isDoorway())
     dynamic_cast<Doorway*>(object)->updateTileConnections();
   ParentType::registerDynamicObject(object);
 }
@@ -50,7 +50,7 @@ void ZoneComponent::unregisterDynamicObject(DynamicObject* object)
   unregisterZoneController(object);
   if (object->isCharacter())
     dynamic_cast<CharacterMovement*>(object)->clearCurrentZones();
-  else if (object->getObjectType() == "Doorway")
+  else if (object->isDoorway())
     dynamic_cast<Doorway*>(object)->removeTileConnections();
   ParentType::unregisterDynamicObject(object);
 }

@@ -3,6 +3,7 @@
 
 # include "globals.h"
 # include <QObject>
+# include <cstring>
 # include <QPoint>
 # include <QJSValue>
 # include <QTimer>
@@ -42,9 +43,10 @@ public:
   virtual void save(QJsonObject&) const override;
   virtual void setScript(const QString& name) override;
 
-  inline bool isCharacter() const { return getObjectType() == "Character"; }
-  inline bool isDoorway() const { return getObjectType() == "Doorway"; }
-  inline bool isElevator() const { return getObjectType() == "Elevator"; }
+  inline bool isObjectType(const char* name) const { return std::strcmp(metaObject()->className(), name) == 0; }
+  inline bool isCharacter() const { return isObjectType("Character"); }
+  inline bool isDoorway() const { return isObjectType("Doorway"); }
+  inline bool isElevator() const { return isObjectType("Elevator"); }
   virtual bool isBlockingPath() const { return blocksPath && !isPhased(); }
   inline bool isVisible() const { return visible && !isHidden(); }
   void setVisible(bool value);
