@@ -380,6 +380,15 @@ FieldOfView::CharacterList FieldOfView::GetCharactersInRange() const
   return CharacterList();
 }
 
+FieldOfView::Entry::Entry(Character* character) : character(character), time_to_live(FOV_TTL)
+{
+}
+
+bool FieldOfView::Entry::isAlive() const
+{
+  return !character.isNull() && character->isAlive() && !character->isPhased();
+}
+
 void FieldOfView::LoseTrackOfCharacters(EntryList& entries)
 {
   auto character = entries.begin();
@@ -387,7 +396,7 @@ void FieldOfView::LoseTrackOfCharacters(EntryList& entries)
   while (character != entries.end())
   {
     character->time_to_live--;
-    if (character->time_to_live < 0 || !(character->character->isAlive()) || character->character->isPhased())
+    if (character->time_to_live < 0 || !character->isAlive())
     {
       Character* forgottenCharacter = character->character;
 

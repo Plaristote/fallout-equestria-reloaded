@@ -110,4 +110,5 @@ private:
   BalancedDiceRoller* dices = nullptr;
 };
 
+# include "characters/field_of_view.hpp"
 #endif // CHARACTER_H

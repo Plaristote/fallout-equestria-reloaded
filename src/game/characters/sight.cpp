@@ -1,4 +1,5 @@
 #include "sight.h"
+#include "field_of_view.hpp"
 #include "game/leveltask.h"
 #include <cmath>
 
@@ -13,6 +14,16 @@ CharacterSight::CharacterSight(QObject *parent) : ParentType(parent)
 CharacterSight::~CharacterSight()
 {
   delete fieldOfView;
+}
+
+void CharacterSight::updateFieldOfView(double duration)
+{
+  fieldOfView->update(duration);
+}
+
+bool CharacterSight::hasLivingEnemiesInSight() const
+{
+  return fieldOfView->hasLivingEnemiesInSight();
 }
 
 bool CharacterSight::hasLineOfSight(const DynamicObject* other) const

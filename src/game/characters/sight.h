@@ -2,7 +2,8 @@
 # define CHARACTERSIGHT_H
 
 # include "inventory.h"
-# include "field_of_view.hpp"
+
+class FieldOfView;
 
 class CharacterSight : public CharacterInventory
 {
@@ -28,8 +29,8 @@ private slots:
   void onCharacterDetected(Character*);
 
 protected:
-  inline void updateFieldOfView(double duration) { fieldOfView->update(duration); }
-  inline bool hasLivingEnemiesInSight() const { return fieldOfView->hasLivingEnemiesInSight(); }
+  void updateFieldOfView(double duration);
+  bool hasLivingEnemiesInSight() const;
 
 private:
   FieldOfView* fieldOfView;

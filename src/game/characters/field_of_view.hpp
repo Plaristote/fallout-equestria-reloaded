@@ -2,8 +2,10 @@
 # define FIELD_OF_VIEW_HPP
 
 # include <QObject>
+# include <QPointer>
 # include <QQmlListProperty>
 # include <QJSValue>
+# include "../character.h"
 # define FLAG_CHARACTER_SNEAK 1
 # define FOV_TTL              5
 
@@ -20,15 +22,14 @@ class FieldOfView : public QObject
 
   struct Entry
   {
-    Entry(Character* character) : character(character), time_to_live(FOV_TTL)
-    {
-    }
+    Entry(Character* character);
 
+    bool       isAlive() const;
     bool       operator==(const Character* comp) const { return (character == comp); }
     Character& operator*(void) const { return (*character); }
 
-    Character* character;
-    char       time_to_live;
+    QPointer<Character> character;
+    char                time_to_live;
   };
 
   typedef std::vector<Entry> EntryList;
